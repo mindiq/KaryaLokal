@@ -1,0 +1,46 @@
+:root{--dasar:#faf7f0;--kertas:#fff;--tinta:#25302a;--redup:#6b746d;--daun:#2f5d46;--rona:#b4536a;--garis:#e4ded0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--dasar);color:var(--tinta);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+h1,h2,.merek{font-family:Georgia,serif;line-height:1.2}
+a{color:var(--daun)}
+.wadah{max-width:1120px;margin:0 auto;padding:16px}
+.atas{background:var(--kertas);border-bottom:1px solid var(--garis)}
+.atas .wadah{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.merek{font-size:1.5rem;font-weight:700;text-decoration:none;color:var(--daun)}.merek span{color:var(--rona)}
+.atas nav{display:flex;flex-wrap:wrap;gap:18px;align-items:center}.atas nav a{text-decoration:none}
+form{margin:0 0 8px}
+footer{color:var(--redup);border-top:1px solid var(--garis);margin-top:48px}
+.tombol{display:inline-block;background:var(--daun);color:#fff;border:1px solid var(--daun);border-radius:999px;padding:9px 20px;font:inherit;cursor:pointer;text-decoration:none}
+.tombol.garis{background:transparent;color:var(--daun)}
+.tombol.bahaya{background:var(--rona);border-color:var(--rona)}
+.tautan{background:none;border:0;padding:0;font:inherit;color:var(--rona);cursor:pointer;text-decoration:underline}
+.tautan:disabled{color:var(--redup);cursor:not-allowed}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--garis);border-radius:8px;background:#fff;color:inherit;max-width:100%}
+label{display:block;margin-bottom:12px}label>input:not([type=checkbox]):not([type=radio]),label>select,label>textarea{display:block;width:100%;margin-top:4px}
+label.centang{display:flex;gap:8px;align-items:center}
+fieldset{border:1px solid var(--garis);border-radius:8px;margin-bottom:12px}
+.panel{background:var(--kertas);border:1px solid var(--garis);border-radius:14px;padding:18px;margin-bottom:14px}
+.sempit{max-width:520px;margin-inline:auto}
+.saring{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}.saring label{margin:0}.saring input[type=number]{width:90px}
+.baris{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.baris .isi{flex:1;min-width:200px}.baris form{margin:0}
+.dua{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:start}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.kartu{display:flex;flex-direction:column;gap:2px;background:var(--kertas);border:1px solid var(--garis);border-radius:14px;padding:10px;text-decoration:none;color:inherit}
+.kartu:hover{border-color:var(--daun)}
+.foto{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+.foto.kosong{display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;background:linear-gradient(140deg,#e9efe6,#f6e4e6);color:var(--daun);font-family:Georgia,serif}
+.foto.kecil{width:80px;font-size:.7rem}.foto.logo{width:96px;aspect-ratio:1}
+.galeri{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}.galeri .foto{font-size:.75rem}.galeri.besar{grid-template-columns:repeat(2,1fr)}
+.banner{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:center;background:#eef1e9;border-radius:20px;padding:32px}
+.banner h1{font-size:2.4rem;margin:0}
+.chip{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}.chip a{border:1px solid var(--garis);background:#fff;border-radius:999px;padding:6px 16px;text-decoration:none}.chip a.pilih{background:var(--daun);color:#fff}
+.harga{font-weight:700;color:var(--rona)}.harga.besar{font-size:1.5rem}
+.redup{color:var(--redup)}.bintang{color:#c8901f}
+.pesan{background:#fff6dd;border:1px solid #ecd999;border-radius:10px;padding:10px 16px;list-style:none}
+.pesan.sukses{background:#e7f2ea;border-color:#b9d8c2}.pesan.gagal{background:#fbe9ec;border-color:#ecc0c8}
+.status{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.82rem;background:#fff1cc}
+.status.aktif,.status.terverifikasi,.status.selesai{background:#dcefe1}.status.ditolak,.status.bukti-ditolak,.status.nonaktif{background:#f8dce1}.status.diproses{background:#dde8f6}
+.angka{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.angka b{display:block;font-size:2rem;font-family:Georgia,serif;color:var(--daun)}
+.gulir{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--kertas)}th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--garis)}
+.aksi{display:flex;gap:12px}
+.halaman{display:flex;gap:16px;margin:20px 0}
