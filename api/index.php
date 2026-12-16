@@ -24,10 +24,17 @@ $cacheVars = [
     'APP_EVENTS_CACHE'   => '/tmp/events.php',
 ];
 
-// Database sessions require a sessions table; use encrypted cookies on Vercel unless explicitly configured.
-$sessionDriver = $_ENV['SESSION_DRIVER'] ?? $_SERVER['SESSION_DRIVER'] ?? getenv('SESSION_DRIVER');
-if (getenv('VERCEL') !== false && ($sessionDriver === false || $sessionDriver === '')) {
-    $cacheVars['SESSION_DRIVER'] = 'cookie';
+if (getenv('VERCEL') !== false) {
+    // Keep sessions independent of a database table and send errors to Vercel logs by default.
+    $sessionDriver = $_ENV['SESSION_DRIVER'] ?? $_SERVER['SESSION_DRIVER'] ?? getenv('SESSION_DRIVER');
+    if ($sessionDriver === false || $sessionDriver === '') {
+        $cacheVars['SESSION_DRIVER'] = 'cookie';
+    }
+
+    $logChannel = $_ENV['LOG_CHANNEL'] ?? $_SERVER['LOG_CHANNEL'] ?? getenv('LOG_CHANNEL');
+    if ($logChannel === false || $logChannel === '') {
+        $cacheVars['LOG_CHANNEL'] = 'stderr';
+    }
 }
 
 // 3. Resolusi otomatis path sertifikat SSL Aiven (/var/task/user/config/aiven-ca.pem)
