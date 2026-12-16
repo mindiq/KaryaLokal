@@ -10,7 +10,12 @@
     },
     "routes": [
         {
-            "handle": "filesystem"
+            "src": "/(css|js|images|uploads|build)/(.*)",
+            "dest": "/$1/$2"
+        },
+        {
+            "src": "/(favicon\\.ico|robots\\.txt)",
+            "dest": "/$1"
         },
         {
             "src": "/(.*)",
