@@ -56,5 +56,6 @@
     @yield('isi')
 </main>
 <footer class="wadah">KaryaLokal — hadiah dan kerajinan dari UMKM lokal.</footer>
+@stack('skrip')
 </body>
 </html>

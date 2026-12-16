@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KatalogController;
 use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\Klien;
+use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\PesananController;
 use Illuminate\Support\Facades\Route;
 
@@ -47,7 +48,11 @@ Route::middleware('auth:pembeli')->group(function () {
     Route::post('/pesanan/{pesanan}/bukti', [PesananController::class, 'unggahBukti'])->name('pesanan.bukti');
     Route::post('/pesanan/{pesanan}/diterima', [PesananController::class, 'diterima'])->name('pesanan.diterima');
     Route::post('/pesanan/{pesanan}/ulasan', [PesananController::class, 'ulas'])->name('pesanan.ulas');
+    Route::post('/pesanan/{pesanan}/midtrans', [MidtransController::class, 'bayar'])->name('pesanan.midtrans');
+    Route::post('/pesanan/{pesanan}/midtrans/cek', [MidtransController::class, 'cek'])->name('pesanan.midtrans.cek');
 });
+
+Route::post('/midtrans/notifikasi', [MidtransController::class, 'notifikasi']);
 
 // ---------- Klien / penjual ----------
 Route::middleware('auth:klien')->prefix('klien')->name('klien.')->group(function () {
@@ -68,8 +73,13 @@ Route::middleware('auth:admin')->prefix('admin')->name('admin.')->group(function
 
     Route::get('produk', [Admin\ProdukController::class, 'index'])->name('produk');
     Route::get('produk/{produk}', [Admin\ProdukController::class, 'detail'])->name('produk.detail');
+
     Route::post('produk/{produk}/setujui', [Admin\ProdukController::class, 'setujui'])->name('produk.setujui');
-    Route::post('produk/{produk}/tolak', [Admin\ProdukController::class, 'tolak'])->name('produk.tolak');
+    Route::post('produk/{produk}/sembunyikan', [Admin\ProdukController::class, 'sembunyikan'])->name('produk.sembunyikan');
+
+    // Pertahankan route lama agar tidak merusak pemanggilan yang masih menggunakannya.
+    Route::post('produk/{produk}/tampilkan', [Admin\ProdukController::class, 'tampilkan'])->name('produk.tampilkan');
+
     Route::post('produk/{produk}/unggulan', [Admin\ProdukController::class, 'unggulan'])->name('produk.unggulan');
     Route::delete('produk/{produk}', [Admin\ProdukController::class, 'hapus'])->name('produk.hapus');
 
@@ -86,3 +96,4 @@ Route::middleware('auth:admin')->prefix('admin')->name('admin.')->group(function
     Route::resource('kategori', Admin\KategoriController::class)->only('index', 'store', 'update', 'destroy');
     Route::resource('banner', Admin\BannerController::class)->only('index', 'store', 'update', 'destroy');
 });
+?>

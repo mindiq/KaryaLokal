@@ -13,7 +13,12 @@
         @if ($pesanan->catatan_hadiah)<p><em>“{{ $pesanan->catatan_hadiah }}”</em></p>@endif
     </section>
     <section class="panel">
-        @if (in_array($bayar->status_bayar, ['Belum Dibayar', 'Bukti Ditolak']))
+        @if ($bayar->metode_bayar === 'Midtrans' && $bayar->status_bayar === 'Belum Dibayar')
+            <h2>Pembayaran: Midtrans</h2>
+            <p>Bayar dengan QRIS, Virtual Account bank, atau e-wallet.</p>
+            @if ($pesanan->batas_bayar)<p class="redup">Bayar sebelum {{ $pesanan->batas_bayar->format('d-m-Y H:i') }} WIB</p>@endif
+            <button type="button" class="tombol" id="bayar-midtrans">Bayar sekarang</button>
+        @elseif (in_array($bayar->status_bayar, ['Belum Dibayar', 'Bukti Ditolak']))
             <h2>Pembayaran: {{ $bayar->metode_bayar }}</h2>
             @if ($bayar->alasan_tolak)<p class="pesan gagal">Bukti ditolak: {{ $bayar->alasan_tolak }}</p>@endif
             @if ($bayar->metode_bayar === 'QRIS')
@@ -46,4 +51,23 @@
         @endif
     </section>
 </div>
+@push('skrip')
+@if ($bayar->metode_bayar === 'Midtrans' && $bayar->status_bayar === 'Belum Dibayar')
+<script src="{{ config('midtrans.production') ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' }}"
+        data-client-key="{{ config('midtrans.client_key') }}"></script>
+<script>
+document.getElementById('bayar-midtrans').addEventListener('click', async () => {
+    const h = {'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json'};
+    const r = await fetch('{{ route('pesanan.midtrans', $pesanan) }}', {method: 'POST', headers: h});
+    if (!r.ok) { alert('Gagal menghubungi Midtrans. Coba lagi.'); return; }
+    const {token} = await r.json();
+    const selesai = async () => {
+        await fetch('{{ route('pesanan.midtrans.cek', $pesanan) }}', {method: 'POST', headers: h});
+        location.reload();
+    };
+    window.snap.pay(token, {onSuccess: selesai, onPending: selesai, onClose: selesai});
+});
+</script>
+@endif
+@endpush
 @endsection

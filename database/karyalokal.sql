@@ -115,7 +115,7 @@ CREATE TABLE kategori (
 --          stok, status_produk, harga, foto
 --     Relasi ERD: diunggah user_client (1:N), dikelompokkan kategori (1:N),
 --                 DIVERIFIKASI admin (1:N) -> kolom verified_by
---     status_produk (use case 7): Pending / Aktif / Ditolak
+--     status_produk: Aktif / Disembunyikan
 -- ---------------------------------------------------------------------
 CREATE TABLE produk (
   id_produk     BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -124,7 +124,7 @@ CREATE TABLE produk (
   nama_produk   VARCHAR(150) NOT NULL,
   deskripsi     TEXT NOT NULL,
   stok          INT UNSIGNED NOT NULL DEFAULT 0,
-  status_produk ENUM('Pending','Aktif','Ditolak') NOT NULL DEFAULT 'Pending',
+  status_produk ENUM('Aktif','Disembunyikan') NOT NULL DEFAULT 'Aktif',
   harga         DECIMAL(12,0) NOT NULL,
   foto          VARCHAR(500) NULL,                    -- foto utama
   -- tambahan alur verifikasi (activity & sequence diagram)
@@ -146,7 +146,7 @@ CREATE TABLE produk (
   CONSTRAINT fk_produk_kategori FOREIGN KEY (category_id) REFERENCES kategori(id_kategori) ON DELETE RESTRICT,
   CONSTRAINT fk_produk_admin    FOREIGN KEY (verified_by) REFERENCES admin(id_admin),
   CONSTRAINT ck_produk_harga CHECK (harga >= 1000),
-  CONSTRAINT ck_produk_tolak CHECK (status_produk <> 'Ditolak' OR catatan_admin IS NOT NULL)
+  CONSTRAINT ck_produk_sembunyi CHECK (status_produk <> 'Disembunyikan' OR catatan_admin IS NOT NULL)
 ) ENGINE=InnoDB;
 
 -- B2. Foto produk tambahan (maks. 5, tepat 1 utama)
@@ -234,7 +234,7 @@ CREATE TABLE pesanan (
 CREATE TABLE pembayaran (
   id_pembayaran  BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   order_id       BIGINT UNSIGNED NOT NULL,
-  metode_bayar   ENUM('Transfer Bank','QRIS') NOT NULL,
+  metode_bayar   ENUM('Transfer Bank','QRIS','Midtrans') NOT NULL,
   bukti_transfer VARCHAR(500) NULL,                   -- JPG/PNG/PDF maks. 5 MB
   status_bayar   ENUM('Belum Dibayar','Menunggu Verifikasi','Terverifikasi','Bukti Ditolak')
                  NOT NULL DEFAULT 'Belum Dibayar',
@@ -247,15 +247,21 @@ CREATE TABLE pembayaran (
   cek_referensi  TINYINT(1) NULL,
   cek_terbaca    TINYINT(1) NULL,
   alasan_tolak   VARCHAR(500) NULL,
+  midtrans_order_id VARCHAR(64) NULL,
+  snap_token VARCHAR(100) NULL,
+  jenis_pembayaran VARCHAR(40) NULL,
   created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id_pembayaran),
   UNIQUE KEY uq_pembayaran_order (order_id),           -- 1:1
   KEY ix_pembayaran_status (status_bayar),
+  UNIQUE KEY uq_pembayaran_midtrans (midtrans_order_id),
   CONSTRAINT fk_pembayaran_pesanan FOREIGN KEY (order_id)    REFERENCES pesanan(id_pesanan) ON DELETE CASCADE,
   CONSTRAINT fk_pembayaran_admin   FOREIGN KEY (verified_by) REFERENCES admin(id_admin),
   CONSTRAINT ck_bayar_tolak CHECK (status_bayar <> 'Bukti Ditolak' OR alasan_tolak IS NOT NULL),
-  CONSTRAINT ck_bayar_bukti CHECK (status_bayar IN ('Belum Dibayar','Bukti Ditolak') OR bukti_transfer IS NOT NULL)
+  CONSTRAINT ck_bayar_bukti CHECK (
+    status_bayar IN ('Belum Dibayar','Bukti Ditolak')
+    OR bukti_transfer IS NOT NULL OR metode_bayar = 'Midtrans')
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -304,7 +310,7 @@ CREATE TABLE banner (
 CREATE TABLE log_aktivitas_admin (
   id_log      BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   admin_id    BIGINT UNSIGNED NOT NULL,
-  aksi        VARCHAR(60)  NOT NULL,                  -- mis. produk.setujui, produk.tolak
+  aksi        VARCHAR(60)  NOT NULL,                  -- mis. produk.sembunyikan, produk.tampilkan
   entitas     VARCHAR(30)  NOT NULL,
   entitas_id  BIGINT UNSIGNED NULL,
   keterangan  VARCHAR(300) NULL,
@@ -331,14 +337,6 @@ BEGIN
   END IF;
 END$$
 
--- Produk hanya jadi Aktif jika diverifikasi admin (activity diagram)
-CREATE TRIGGER trg_produk_aktif BEFORE UPDATE ON produk
-FOR EACH ROW
-BEGIN
-  IF NEW.status_produk = 'Aktif' AND OLD.status_produk <> 'Aktif' AND NEW.verified_by IS NULL THEN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Produk hanya dapat diaktifkan oleh admin (verified_by wajib)';
-  END IF;
-END$$
 
 -- Pesanan hanya untuk produk Aktif, klien Aktif, stok cukup
 CREATE TRIGGER trg_pesanan_baru BEFORE INSERT ON pesanan
@@ -423,8 +421,7 @@ SELECT
   (SELECT COUNT(*) FROM user_client WHERE status_akun='Nonaktif')      AS klien_nonaktif,
   (SELECT COUNT(*) FROM produk WHERE deleted_at IS NULL)               AS total_produk,
   (SELECT COUNT(*) FROM produk WHERE status_produk='Aktif'   AND deleted_at IS NULL) AS produk_aktif,
-  (SELECT COUNT(*) FROM produk WHERE status_produk='Pending' AND deleted_at IS NULL) AS produk_pending,
-  (SELECT COUNT(*) FROM produk WHERE status_produk='Ditolak' AND deleted_at IS NULL) AS produk_ditolak,
+  (SELECT COUNT(*) FROM produk WHERE status_produk='Disembunyikan' AND deleted_at IS NULL) AS produk_disembunyikan,
   (SELECT COUNT(*) FROM pembayaran WHERE status_bayar='Menunggu Verifikasi')         AS bukti_menunggu;
 
 -- Daftar pesanan + info pembayaran (kebutuhan C.9)
@@ -481,12 +478,12 @@ INSERT INTO produk (id_produk, client_id, category_id, nama_produk, deskripsi, s
  (1,1,1,'Buket Senja','Rangkaian mawar merah muda, lisianthus putih, dan eucalyptus segar. Dibalut kertas ivory dengan pita hijau, dirangkai satu per satu oleh Effio.',12,'Aktif',185000,'/uploads/produk/buket-senja-1.jpg',1,NULL,'2026-10-12 11:00:00','2026-10-13 09:00:00',1),
  (2,1,2,'Snack Ceria','Rangkaian snack ceria untuk berbagi.',18,'Aktif',95000,'/uploads/produk/snack-ceria-1.jpg',1,NULL,'2026-10-12 11:10:00','2026-10-13 09:10:00',0),
  (3,1,1,'Buket Pagi','Buket segar untuk menyambut hari.',7,'Aktif',165000,'/uploads/produk/buket-pagi-1.jpg',1,NULL,'2026-10-12 11:20:00','2026-10-13 09:20:00',0),
- (4,1,3,'Hampers Rona','Hampers rotan berisi dua stoples kue kering, cangkir keramik, kain linen, dan bunga kering. Ukuran keranjang 30 × 22 cm. Cocok untuk hadiah keluarga. Termasuk kartu ucapan. Pengiriman lokal Bandung.',6,'Pending',245000,'/uploads/produk/hampers-rona-1.jpg',NULL,NULL,'2026-11-05 09:18:00',NULL,0),
- (5,1,1,'Buket Lestari','Buket bunga lestari.',5,'Pending',205000,'/uploads/produk/buket-lestari-1.jpg',NULL,NULL,'2026-11-05 09:00:00',NULL,0),
- (6,1,2,'Snack Cokelat','Buket berisi 10 pilihan snack cokelat dan wafer, dirangkai dalam kertas kraft dengan pita hijau. Ukuran ±30 × 40 cm. Termasuk kartu ucapan. Pengiriman lokal Bandung.',8,'Ditolak',95000,'/uploads/produk/snack-cokelat-1.jpg',1,'Foto utama buram dan label kemasan tidak terlihat. Unggah foto dengan pencahayaan yang baik, tanpa watermark, lalu ajukan ulang.','2026-11-03 10:00:00',NULL,0),
+ (4,1,3,'Hampers Rona','Hampers rotan berisi dua stoples kue kering, cangkir keramik, kain linen, dan bunga kering. Ukuran keranjang 30 × 22 cm. Cocok untuk hadiah keluarga. Termasuk kartu ucapan. Pengiriman lokal Bandung.',6,'Aktif',245000,'/uploads/produk/hampers-rona-1.jpg',1,NULL,'2026-11-05 09:18:00','2026-11-05 09:18:00',0),
+ (5,1,1,'Buket Lestari','Buket bunga lestari.',5,'Aktif',205000,'/uploads/produk/buket-lestari-1.jpg',1,NULL,'2026-11-05 09:00:00','2026-11-05 09:00:00',0),
+ (6,1,2,'Snack Cokelat','Buket berisi 10 pilihan snack cokelat dan wafer, dirangkai dalam kertas kraft dengan pita hijau. Ukuran ±30 × 40 cm. Termasuk kartu ucapan. Pengiriman lokal Bandung.',8,'Disembunyikan',95000,'/uploads/produk/snack-cokelat-1.jpg',1,'Foto utama buram dan label kemasan tidak terlihat. Unggah foto dengan pencahayaan yang baik, tanpa watermark, lalu ajukan ulang.','2026-11-03 10:00:00','2026-11-03 10:00:00',0),
  (7,2,3,'Hampers Hangat','Hampers hangat untuk keluarga.',6,'Aktif',245000,'/uploads/produk/hampers-hangat-1.jpg',1,NULL,'2026-10-19 10:00:00','2026-10-20 09:00:00',0),
  (8,3,4,'Anyaman Nusantara','Anyaman khas Nusantara buatan tangan.',9,'Aktif',125000,'/uploads/produk/anyaman-nusantara-1.jpg',1,NULL,'2026-10-21 10:00:00','2026-10-22 09:00:00',0),
- (9,3,4,'Keranjang Padi','Keranjang anyaman padi.',10,'Pending',145000,'/uploads/produk/keranjang-padi-1.jpg',NULL,NULL,'2026-11-04 10:00:00',NULL,0),
+ (9,3,4,'Keranjang Padi','Keranjang anyaman padi.',10,'Aktif',145000,'/uploads/produk/keranjang-padi-1.jpg',1,NULL,'2026-11-04 10:00:00','2026-11-04 10:00:00',0),
  (10,3,4,'Keranjang Seruni','Keranjang anyaman seruni.',10,'Aktif',155000,'/uploads/produk/keranjang-seruni-1.jpg',1,NULL,'2026-10-21 10:30:00','2026-10-22 09:30:00',0),
  (11,6,1,'Buket Kasih','Buket kasih.',8,'Aktif',215000,'/uploads/produk/buket-kasih-1.jpg',1,NULL,'2026-10-06 10:00:00','2026-10-07 09:00:00',0),
  (12,6,1,'Buket Pelangi','Buket warna-warni.',7,'Aktif',195000,'/uploads/produk/buket-pelangi-1.jpg',1,NULL,'2026-10-06 10:10:00','2026-10-07 09:10:00',0),
@@ -548,16 +545,16 @@ INSERT INTO banner (judul, teks, teks_cta, url_cta, gambar, status, admin_id, up
   'Temukan hadiah','/katalog','hadiah-karyalokal.jpg','Dipublikasikan',1,'2026-11-05 08:30:00');
 
 INSERT INTO log_aktivitas_admin (admin_id, aksi, entitas, entitas_id, keterangan, catatan, created_at) VALUES
- (1,'produk.tolak','produk',6,'Snack Cokelat ditolak','Foto utama buram dan label kemasan tidak terlihat.','2026-11-04 09:00:00'),
+ (1,'produk.sembunyikan','produk',6,'Snack Cokelat disembunyikan','Foto utama buram dan label kemasan tidak terlihat.','2026-11-04 09:00:00'),
  (1,'banner.simpan','banner',1,'Banner beranda dipublikasikan',NULL,'2026-11-05 08:30:00');
 
 -- =====================================================================
 --  CONTOH QUERY (sesuai sequence diagram laporan)
 -- =====================================================================
--- getPendingProducts():
---   SELECT * FROM produk WHERE status_produk = 'Pending' AND deleted_at IS NULL;
--- verifyProduct(productId, 'Aktif'):
---   UPDATE produk SET status_produk='Aktif', verified_by=?, disetujui_pada=NOW() WHERE id_produk=?;
+-- getHiddenProducts():
+--   SELECT * FROM produk WHERE status_produk = 'Disembunyikan' AND deleted_at IS NULL;
+-- hideProduct(productId):
+--   UPDATE produk SET status_produk='Disembunyikan', verified_by=?, catatan_admin=? WHERE id_produk=?;
 -- Admin menyetujui pembayaran lalu memproses pesanan:
 --   UPDATE pembayaran SET status_bayar='Terverifikasi', verified_by=?, waktu_verifikasi=NOW() WHERE order_id=?;
 --   UPDATE pesanan    SET status_pesanan='Diproses' WHERE id_pesanan=?;

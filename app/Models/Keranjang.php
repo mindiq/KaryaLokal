@@ -17,6 +17,11 @@ class Keranjang extends Model
     {
         $p = $this->produk;
 
-        return ! $p->trashed() && $p->status_produk === 'Aktif' && $p->klien->aktif() && $p->stok >= $this->jumlah;
+        return $p !== null
+            && ! $p->trashed()
+            && $p->status_produk === 'Aktif'
+            && $p->klien !== null
+            && $p->klien->aktif()
+            && $p->stok >= $this->jumlah;
     }
 }

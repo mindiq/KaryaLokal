@@ -12,7 +12,11 @@
         <label>Kode pos <input name="kode_pos" value="{{ old('kode_pos') }}" inputmode="numeric" required></label>
         <label>Kartu ucapan (opsional) <textarea name="catatan_hadiah" maxlength="250">{{ old('catatan_hadiah') }}</textarea></label>
         <label>Metode pembayaran
-            <select name="metode_bayar"><option>Transfer Bank</option><option @selected(old('metode_bayar') === 'QRIS')>QRIS</option></select>
+            <select name="metode_bayar">
+                <option value="Midtrans" @selected(old('metode_bayar', 'Midtrans') === 'Midtrans')>Midtrans (QRIS, Virtual Account, e-wallet)</option>
+                <option value="Transfer Bank" @selected(old('metode_bayar') === 'Transfer Bank')>Transfer Bank</option>
+                <option value="QRIS" @selected(old('metode_bayar') === 'QRIS')>QRIS</option>
+            </select>
         </label>
         <button class="tombol">Buat pesanan</button>
     </form>

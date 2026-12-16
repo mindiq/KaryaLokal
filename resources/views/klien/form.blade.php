@@ -6,7 +6,7 @@
     @csrf
     @if ($produk->exists) @method('put') @endif
     <h1>{{ $produk->exists ? 'Ubah produk' : 'Tambah produk' }}</h1>
-    @if ($produk->catatan_admin)<p class="pesan gagal">Catatan admin: {{ $produk->catatan_admin }}</p>@endif
+    @if ($produk->catatan_admin)<p class="pesan gagal">Produk disembunyikan admin. Alasan: {{ $produk->catatan_admin }}</p>@endif
     <label>Nama produk <input name="nama_produk" value="{{ old('nama_produk', $produk->nama_produk) }}" required></label>
     <label>Kategori <select name="category_id">@foreach ($kategori as $k)<option value="{{ $k->id_kategori }}" @selected(old('category_id', $produk->category_id) == $k->id_kategori)>{{ $k->nama_kategori }}</option>@endforeach</select></label>
     <label>Deskripsi <textarea name="deskripsi" rows="5" required>{{ old('deskripsi', $produk->deskripsi) }}</textarea></label>
@@ -25,7 +25,6 @@
     @endif
     <label>{{ $produk->exists ? 'Tambah foto' : 'Foto (foto pertama jadi utama)' }} — maks. 5, JPG/PNG
         <input type="file" name="foto[]" accept=".jpg,.jpeg,.png" multiple @required(! $produk->exists)></label>
-    <p class="redup">Selain perubahan stok, setiap perubahan akan diverifikasi ulang oleh admin.</p>
     <button class="tombol">Simpan</button>
 </form>
 @endsection
