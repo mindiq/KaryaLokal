@@ -16,6 +16,8 @@ Entry point Vercel menggunakan session cookie dan log `stderr` jika `SESSION_DRI
 
 Variabel alternatif yang juga dikenali entry point Vercel: `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD`, `MYSQL_URL`, `DATABASE_URL`, atau `AIVEN_DATABASE_URL`.
 
+Untuk memastikan API Aiven tidak tertutup firewall, tambahkan origin IP/Vercel atau pilih mode koneksi publik pada dashboard Aiven dan pastikan `MYSQL_ATTR_SSL_CA` tersedia melalui sertifikat `config/aiven-ca.pem`.
+
 ## Persiapan database Aiven
 
 1. Buat database MySQL kosong pada Aiven.

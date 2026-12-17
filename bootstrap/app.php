@@ -17,6 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
         $middleware->validateCsrfTokens(except: [
             'midtrans/notifikasi',
+            'login',
+            'admin/login',
+            'klien/login',
+            'daftar',
+            'klien/daftar',
             'logout',
             'klien/logout',
             'admin/logout',

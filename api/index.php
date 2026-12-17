@@ -69,6 +69,18 @@ if (getenv('VERCEL') !== false) {
     $cacheVars['SESSION_HTTP_ONLY'] = 'true';
     $cacheVars['SESSION_SAME_SITE'] = 'lax';
     $cacheVars['SESSION_DOMAIN'] = '';
+
+    $vercelUrl = $getEnvironmentValue([
+        'VERCEL_PROJECT_PRODUCTION_URL',
+        'VERCEL_URL',
+        'APP_URL',
+    ]);
+
+    if ($vercelUrl !== null) {
+        $cacheVars['APP_URL'] = str_starts_with($vercelUrl, 'http')
+            ? rtrim($vercelUrl, '/')
+            : 'https://' . rtrim($vercelUrl, '/');
+    }
 }
 
 // 3. Resolusi otomatis path sertifikat SSL Aiven (/var/task/user/config/aiven-ca.pem)
