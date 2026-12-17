@@ -439,7 +439,8 @@ SELECT o.id_pesanan, o.kode_pesanan, o.tgl_pesanan, o.nama_pembeli,
 -- =====================================================================
 INSERT INTO admin (id_admin, username, password, nama) VALUES
  (1,'admin.dewi','$2y$12$Y6/JqFF2CG8m0/o3xoSmJeUcvnnwMxRDrYm6.LcJBAVSuR./.eG7G','Dewi'),
- (2,'admin.karyalokal','$2y$12$Cxc/b/YBXz.3PJG21lrcBe4gsbRK1b/2typQ0qqXavNM5yO2sQyyC','Administrator KaryaLokal');
+ (2,'admin.karyalokal','$2y$12$Cxc/b/YBXz.3PJG21lrcBe4gsbRK1b/2typQ0qqXavNM5yO2sQyyC','Administrator KaryaLokal'),
+ (3,'admin.karlok','$2y$12$k5HyqSX4XRtRKx2.3Bq2KeFaHYcM4MSGPKr979cPkhCd1qkWTJHFi','Administrator Karlok');
 
 INSERT INTO pembeli (id_pembeli, nama_pembeli, email, password, no_hp) VALUES
  (1,'Nadia Amalia','nadia.amalia@email.com','$2y$12$Y6/JqFF2CG8m0/o3xoSmJeUcvnnwMxRDrYm6.LcJBAVSuR./.eG7G','0813-4455-6677'),

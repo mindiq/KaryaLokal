@@ -27,8 +27,8 @@ Variabel alternatif yang juga dikenali entry point Vercel: `MYSQLHOST`, `MYSQLPO
 Login admin:
 
 - URL: `/admin/login`
-- Username: `admin.karyalokal`
-- Password: `password123`
+- Username: `admin.karlok`
+- Password: `karlok123`
 
 Untuk mengganti password admin melalui Laravel:
 
