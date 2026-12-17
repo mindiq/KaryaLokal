@@ -10,6 +10,8 @@ Vercel membangun aset frontend dengan `npm run build` dan menangani request Lara
 - `SESSION_DRIVER=cookie` direkomendasikan untuk Vercel agar sesi tidak bergantung pada tabel database atau filesystem serverless.
 - Sertifikat Aiven tersedia di `config/aiven-ca.pem` dan dipakai otomatis saat koneksi MySQL dijalankan di Vercel.
 
+Entry point Vercel selalu menggunakan `cookie` sebagai session driver, sehingga token CSRF dan sesi tetap konsisten meskipun setiap request ditangani oleh instance serverless yang berbeda.
+
 Entry point Vercel menggunakan session cookie dan log `stderr` jika `SESSION_DRIVER` atau `LOG_CHANNEL` tidak diatur. Sertifikat `config/aiven-ca.pem` dipakai otomatis untuk koneksi Aiven saat tersedia.
 
 Variabel alternatif yang juga dikenali entry point Vercel: `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD`, `MYSQL_URL`, `DATABASE_URL`, atau `AIVEN_DATABASE_URL`.

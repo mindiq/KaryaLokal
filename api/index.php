@@ -56,24 +56,19 @@ if (getenv('VERCEL') !== false) {
         $cacheVars['DB_CONNECTION'] = 'mysql';
     }
 
-    // Keep sessions independent of a database table and send errors to Vercel logs by default.
-    $sessionDriver = $getEnvironmentValue(['SESSION_DRIVER']);
-    if ($sessionDriver === null || $sessionDriver === '') {
-        $cacheVars['SESSION_DRIVER'] = 'cookie';
-    }
+    // Cookie sessions survive across serverless requests and do not depend on
+    // ephemeral /tmp storage or a sessions table.
+    $cacheVars['SESSION_DRIVER'] = 'cookie';
 
     $logChannel = $getEnvironmentValue(['LOG_CHANNEL']);
     if ($logChannel === null || $logChannel === '') {
         $cacheVars['LOG_CHANNEL'] = 'stderr';
     }
 
-    if ($getEnvironmentValue(['SESSION_SECURE_COOKIE']) === null) {
-        $cacheVars['SESSION_SECURE_COOKIE'] = 'true';
-    }
-
-    if ($getEnvironmentValue(['SESSION_HTTP_ONLY']) === null) {
-        $cacheVars['SESSION_HTTP_ONLY'] = 'true';
-    }
+    $cacheVars['SESSION_SECURE_COOKIE'] = 'true';
+    $cacheVars['SESSION_HTTP_ONLY'] = 'true';
+    $cacheVars['SESSION_SAME_SITE'] = 'lax';
+    $cacheVars['SESSION_DOMAIN'] = '';
 }
 
 // 3. Resolusi otomatis path sertifikat SSL Aiven (/var/task/user/config/aiven-ca.pem)

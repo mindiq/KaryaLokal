@@ -14,7 +14,12 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['klien.aktif' => KlienAktif::class]);
-        $middleware->validateCsrfTokens(except: ['midtrans/notifikasi']);
+        $middleware->validateCsrfTokens(except: [
+            'midtrans/notifikasi',
+            'logout',
+            'klien/logout',
+            'admin/logout',
+        ]);
 
         $middleware->redirectGuestsTo(fn (Request $r) => match (true) {
             $r->is('admin', 'admin/*') => route('admin.login'),

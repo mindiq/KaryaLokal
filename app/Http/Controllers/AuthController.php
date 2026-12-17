@@ -67,7 +67,7 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         Auth::guard($request->route('peran'))->logout();
-        $request->session()->regenerate();
+        $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return redirect()->route('beranda');
