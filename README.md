@@ -20,16 +20,16 @@ Variabel alternatif yang juga dikenali entry point Vercel: `MYSQLHOST`, `MYSQLPO
 2. Impor [karyalokal_aiven.sql](database/karyalokal_aiven.sql) melalui konsol MySQL Aiven.
 3. Tambahkan kredensial database ke environment Production Vercel.
 4. Redeploy proyek. Vercel akan menjalankan Composer, build aset, dan `php artisan migrate --force`.
-5. Migrasi `2026_12_17_111528_reset_demo_admin_password` mengatur ulang password akun demo yang terdaftar ke `password`.
+5. Migrasi membuat/memperbarui akun admin utama dengan username `admin.karyalokal`.
 
-Login admin demo:
+Login admin:
 
 - URL: `/admin/login`
-- Username: `admin.dewi`
-- Password: `password`
+- Username: `admin.karyalokal`
+- Password: `password123`
 
-Untuk produksi, segera ganti password demo melalui `php artisan tinker` atau langsung pada database:
+Untuk mengganti password admin melalui Laravel:
 
 ```bash
-php artisan tinker --execute 'App\Models\Admin::where("username", "admin.dewi")->update(["password" => Illuminate\Support\Facades\Hash::make("password-baru")]);'
+php artisan tinker --execute 'App\Models\Admin::where("username", "admin.karyalokal")->update(["password" => Illuminate\Support\Facades\Hash::make("password-baru")]);'
 ```
