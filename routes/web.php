@@ -29,7 +29,9 @@ Route::controller(AuthController::class)->group(function () {
                     Route::post('daftar', 'daftar')->defaults('peran', $peran);
                 }
             });
-            Route::post('logout', 'logout')->defaults('peran', $peran)->name("{$nama}logout");
+            Route::match(['get', 'post'], 'logout', 'logout')
+                ->defaults('peran', $peran)
+                ->name("{$nama}logout");
         });
     }
 });

@@ -21,14 +21,14 @@
                     <a href="{{ route('admin.transaksi') }}">Transaksi</a>
                     <a href="{{ route('admin.kategori.index') }}">Kategori</a>
                     <a href="{{ route('admin.banner.index') }}">Banner</a>
-                    <form method="post" action="{{ route('admin.logout') }}">@csrf<button class="tautan">Keluar ({{ auth('admin')->user()->nama }})</button></form>
+                    <a href="{{ route('admin.logout') }}">Keluar ({{ auth('admin')->user()->nama }})</a>
                 @endauth
             @elseif ($area === 'klien')
                 @auth('klien')
                     <a href="{{ route('klien.dashboard') }}">Produk saya</a>
                     <a href="{{ route('klien.pesanan') }}">Pesanan masuk</a>
                     <a href="{{ route('klien.profil') }}">Profil toko</a>
-                    <form method="post" action="{{ route('klien.logout') }}">@csrf<button class="tautan">Keluar</button></form>
+                    <a href="{{ route('klien.logout') }}">Keluar</a>
                 @else
                     <a href="{{ route('beranda') }}">Ke toko</a>
                 @endauth
@@ -37,7 +37,7 @@
                 @auth('pembeli')
                     <a href="{{ route('keranjang') }}">Keranjang ({{ auth('pembeli')->user()->keranjang()->count() }})</a>
                     <a href="{{ route('pesanan') }}">Pesanan saya</a>
-                    <form method="post" action="{{ route('logout') }}">@csrf<button class="tautan">Keluar</button></form>
+                    <a href="{{ route('logout') }}">Keluar</a>
                 @else
                     <a href="{{ route('keranjang') }}">Keranjang</a>
                     <a href="{{ route('login') }}">Masuk</a>
