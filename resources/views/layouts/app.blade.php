@@ -10,7 +10,7 @@
 @php($area = request()->is('admin', 'admin/*') ? 'admin' : (request()->is('klien', 'klien/*') ? 'klien' : 'pembeli'))
 <header class="atas">
     <div class="wadah">
-        <a class="merek" href="{{ $area === 'pembeli' ? route('beranda') : url($area) }}">Karya<span>Lokal</span></a>
+        <a class="merek" href="{{ $area === 'pembeli' ? route('katalog') : url($area) }}">Karya<span>Lokal</span></a>
         <nav>
             @if ($area === 'admin')
                 @auth('admin')
@@ -39,6 +39,7 @@
                     <a href="{{ route('pesanan') }}">Pesanan saya</a>
                     <form method="post" action="{{ route('logout') }}">@csrf<button class="tautan">Keluar</button></form>
                 @else
+                    <a href="{{ route('keranjang') }}">Keranjang</a>
                     <a href="{{ route('login') }}">Masuk</a>
                     <a href="{{ route('daftar') }}">Daftar</a>
                     <a href="{{ route('klien.login') }}">Jual di sini</a>

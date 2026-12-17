@@ -19,7 +19,7 @@ class AuthLogoutTest extends TestCase
             ->actingAs($pembeli, 'pembeli')
             ->post('/logout');
 
-        $response->assertRedirect(route('beranda'));
+        $response->assertRedirect(route('katalog'));
         $this->assertGuest('pembeli');
     }
 }
