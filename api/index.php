@@ -25,15 +25,54 @@ $cacheVars = [
 ];
 
 if (getenv('VERCEL') !== false) {
+    $getEnvironmentValue = static function (array $names) {
+        foreach ($names as $name) {
+            $value = $_ENV[$name] ?? $_SERVER[$name] ?? getenv($name);
+            if ($value !== false && $value !== null && $value !== '') {
+                return $value;
+            }
+        }
+
+        return null;
+    };
+
+    $databaseAliases = [
+        'DB_HOST' => ['DB_HOST', 'MYSQLHOST', 'MYSQL_HOST', 'AIVEN_HOST'],
+        'DB_PORT' => ['DB_PORT', 'MYSQLPORT', 'MYSQL_PORT', 'AIVEN_PORT'],
+        'DB_DATABASE' => ['DB_DATABASE', 'MYSQLDATABASE', 'MYSQL_DATABASE', 'AIVEN_DATABASE'],
+        'DB_USERNAME' => ['DB_USERNAME', 'MYSQLUSER', 'MYSQL_USERNAME', 'AIVEN_USERNAME'],
+        'DB_PASSWORD' => ['DB_PASSWORD', 'MYSQLPASSWORD', 'MYSQL_PASSWORD', 'AIVEN_PASSWORD'],
+        'DB_URL' => ['DB_URL', 'MYSQL_URL', 'DATABASE_URL', 'AIVEN_DATABASE_URL'],
+    ];
+
+    foreach ($databaseAliases as $target => $names) {
+        $value = $getEnvironmentValue($names);
+        if ($value !== null) {
+            $cacheVars[$target] = $value;
+        }
+    }
+
+    if ($getEnvironmentValue(['DB_CONNECTION']) === null) {
+        $cacheVars['DB_CONNECTION'] = 'mysql';
+    }
+
     // Keep sessions independent of a database table and send errors to Vercel logs by default.
-    $sessionDriver = $_ENV['SESSION_DRIVER'] ?? $_SERVER['SESSION_DRIVER'] ?? getenv('SESSION_DRIVER');
-    if ($sessionDriver === false || $sessionDriver === '') {
+    $sessionDriver = $getEnvironmentValue(['SESSION_DRIVER']);
+    if ($sessionDriver === null || $sessionDriver === '') {
         $cacheVars['SESSION_DRIVER'] = 'cookie';
     }
 
-    $logChannel = $_ENV['LOG_CHANNEL'] ?? $_SERVER['LOG_CHANNEL'] ?? getenv('LOG_CHANNEL');
-    if ($logChannel === false || $logChannel === '') {
+    $logChannel = $getEnvironmentValue(['LOG_CHANNEL']);
+    if ($logChannel === null || $logChannel === '') {
         $cacheVars['LOG_CHANNEL'] = 'stderr';
+    }
+
+    if ($getEnvironmentValue(['SESSION_SECURE_COOKIE']) === null) {
+        $cacheVars['SESSION_SECURE_COOKIE'] = 'true';
+    }
+
+    if ($getEnvironmentValue(['SESSION_HTTP_ONLY']) === null) {
+        $cacheVars['SESSION_HTTP_ONLY'] = 'true';
     }
 }
 

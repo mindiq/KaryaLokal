@@ -7,5 +7,29 @@ Vercel membangun aset frontend dengan `npm run build` dan menangani request Lara
 - `APP_KEY` — buat dengan `php artisan key:generate --show`, lalu simpan nilainya di Vercel; jangan commit key ke repository.
 - `APP_ENV=production`, `APP_DEBUG=false`, dan `APP_URL` sesuai URL deployment.
 - `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` untuk database MySQL produksi.
+- `SESSION_DRIVER=cookie` direkomendasikan untuk Vercel agar sesi tidak bergantung pada tabel database atau filesystem serverless.
+- Sertifikat Aiven tersedia di `config/aiven-ca.pem` dan dipakai otomatis saat koneksi MySQL dijalankan di Vercel.
 
 Entry point Vercel menggunakan session cookie dan log `stderr` jika `SESSION_DRIVER` atau `LOG_CHANNEL` tidak diatur. Sertifikat `config/aiven-ca.pem` dipakai otomatis untuk koneksi Aiven saat tersedia.
+
+Variabel alternatif yang juga dikenali entry point Vercel: `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD`, `MYSQL_URL`, `DATABASE_URL`, atau `AIVEN_DATABASE_URL`.
+
+## Persiapan database Aiven
+
+1. Buat database MySQL kosong pada Aiven.
+2. Impor [karyalokal_aiven.sql](database/karyalokal_aiven.sql) melalui konsol MySQL Aiven.
+3. Tambahkan kredensial database ke environment Production Vercel.
+4. Redeploy proyek. Vercel akan menjalankan Composer, build aset, dan `php artisan migrate --force`.
+5. Migrasi `2026_12_17_111528_reset_demo_admin_password` mengatur ulang password akun demo yang terdaftar ke `password`.
+
+Login admin demo:
+
+- URL: `/admin/login`
+- Username: `admin.dewi`
+- Password: `password`
+
+Untuk produksi, segera ganti password demo melalui `php artisan tinker` atau langsung pada database:
+
+```bash
+php artisan tinker --execute 'App\Models\Admin::where("username", "admin.dewi")->update(["password" => Illuminate\Support\Facades\Hash::make("password-baru")]);'
+```

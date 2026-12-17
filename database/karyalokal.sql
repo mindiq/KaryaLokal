@@ -438,33 +438,33 @@ SELECT o.id_pesanan, o.kode_pesanan, o.tgl_pesanan, o.nama_pembeli,
 --  DATA CONTOH (dari prototype Figma)
 -- =====================================================================
 INSERT INTO admin (id_admin, username, password, nama) VALUES
- (1,'admin.dewi','$2y$10$PLACEHOLDER_HASH_ADMIN','Dewi');
+ (1,'admin.dewi','$2y$12$Y6/JqFF2CG8m0/o3xoSmJeUcvnnwMxRDrYm6.LcJBAVSuR./.eG7G','Dewi');
 
 INSERT INTO pembeli (id_pembeli, nama_pembeli, email, password, no_hp) VALUES
- (1,'Nadia Amalia','nadia.amalia@email.com','$2y$10$PLACEHOLDER_HASH','0813-4455-6677'),
- (2,'Aulia Safira','aulia@email.contoh','$2y$10$PLACEHOLDER_HASH','0812-2200-3300'),
- (3,'Dimas Rizky','dimas@email.contoh','$2y$10$PLACEHOLDER_HASH','0812-4400-5500');
+ (1,'Nadia Amalia','nadia.amalia@email.com','$2y$12$Y6/JqFF2CG8m0/o3xoSmJeUcvnnwMxRDrYm6.LcJBAVSuR./.eG7G','0813-4455-6677'),
+ (2,'Aulia Safira','aulia@email.contoh','$2y$12$Y6/JqFF2CG8m0/o3xoSmJeUcvnnwMxRDrYm6.LcJBAVSuR./.eG7G','0812-2200-3300'),
+ (3,'Dimas Rizky','dimas@email.contoh','$2y$12$Y6/JqFF2CG8m0/o3xoSmJeUcvnnwMxRDrYm6.LcJBAVSuR./.eG7G','0812-4400-5500');
 
 INSERT INTO user_client (id_client, nama_pemilik, nama_toko, email, password, status_akun, no_hp, kode_toko,
                          deskripsi_usaha, alamat_usaha, kota, provinsi, tahun_berdiri, hari_operasional,
                          jam_buka, jam_tutup, alasan_nonaktif, diverifikasi_oleh, waktu_verifikasi, created_at) VALUES
- (1,'Rani Putri','Effio','rani@effio.contoh.id','$2y$10$PLACEHOLDER_HASH','Aktif','0812-3456-7890','EFF-008',
+ (1,'Rani Putri','Effio','rani@effio.contoh.id','$2y$12$Y6/JqFF2CG8m0/o3xoSmJeUcvnnwMxRDrYm6.LcJBAVSuR./.eG7G','Aktif','0812-3456-7890','EFF-008',
   'Kami merangkai buket bunga dan snack bucket dari studio kecil di Bandung. Setiap pesanan dikerjakan dengan perhatian, agar hadiah Anda terasa lebih personal.',
   'Jl. Cempaka No. 12, Bandung Wetan','Bandung','Jawa Barat',2022,'Senin–Sabtu','09:00','17:00',NULL,1,'2026-10-12 10:00:00','2026-10-11 09:00:00'),
- (2,'Ayu Lestari','Rumah Rangkai','ayu@rangkai.contoh.id','$2y$10$PLACEHOLDER_HASH','Aktif','0812-8899-0011','RRK-010',
+ (2,'Ayu Lestari','Rumah Rangkai','ayu@rangkai.contoh.id','$2y$12$Y6/JqFF2CG8m0/o3xoSmJeUcvnnwMxRDrYm6.LcJBAVSuR./.eG7G','Aktif','0812-8899-0011','RRK-010',
   'Toko hampers dan rangkaian hadiah.','Bandung','Bandung','Jawa Barat',NULL,NULL,NULL,NULL,NULL,1,'2026-10-18 10:00:00','2026-10-18 09:00:00'),
- (3,'Bima Wicaksono','Rupa Rotan','bima@rupa.contoh.id','$2y$10$PLACEHOLDER_HASH','Aktif','0813-9900-1122','RPR-011',
+ (3,'Bima Wicaksono','Rupa Rotan','bima@rupa.contoh.id','$2y$12$Y6/JqFF2CG8m0/o3xoSmJeUcvnnwMxRDrYm6.LcJBAVSuR./.eG7G','Aktif','0813-9900-1122','RPR-011',
   'Kerajinan anyaman rotan dan pandan.','Bandung','Bandung','Jawa Barat',NULL,NULL,NULL,NULL,NULL,1,'2026-10-20 10:00:00','2026-10-20 09:00:00'),
- (4,'Lina Sari','Kreasi Pita','lina@pita.contoh.id','$2y$10$PLACEHOLDER_HASH','Nonaktif','0812-1100-2233','KPT-012',
+ (4,'Lina Sari','Kreasi Pita','lina@pita.contoh.id','$2y$12$Y6/JqFF2CG8m0/o3xoSmJeUcvnnwMxRDrYm6.LcJBAVSuR./.eG7G','Nonaktif','0812-1100-2233','KPT-012',
   'Aksesori dan kerajinan pita.','Bandung','Bandung','Jawa Barat',NULL,NULL,NULL,NULL,'Data usaha perlu dikonfirmasi ulang.',1,'2026-10-22 10:00:00','2026-10-22 09:00:00'),
- (5,'Sinta Maharani','Laras Gift','sinta@laras.contoh.id','$2y$10$PLACEHOLDER_HASH','Menunggu Verifikasi','0812-7654-3210','LRS-013',
+ (5,'Sinta Maharani','Laras Gift','sinta@laras.contoh.id','$2y$12$Y6/JqFF2CG8m0/o3xoSmJeUcvnnwMxRDrYm6.LcJBAVSuR./.eG7G','Menunggu Verifikasi','0812-7654-3210','LRS-013',
   'Usaha hampers rumahan dengan isi kue kering dan kerajinan lokal untuk ulang tahun serta bingkisan keluarga.',
   'Jl. Anggrek No. 7, Bandung','Bandung','Jawa Barat',NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 08:15:00'),
- (6,'Pemilik Ruang Bunga','Ruang Bunga','ruangbunga@contoh.id','$2y$10$PLACEHOLDER_HASH','Aktif','0812-0000-0010','RBG-014',
+ (6,'Pemilik Ruang Bunga','Ruang Bunga','ruangbunga@contoh.id','$2y$12$Y6/JqFF2CG8m0/o3xoSmJeUcvnnwMxRDrYm6.LcJBAVSuR./.eG7G','Aktif','0812-0000-0010','RBG-014',
   'Buket bunga segar dan kering.','Bandung','Bandung','Jawa Barat',NULL,NULL,NULL,NULL,NULL,1,'2026-10-05 10:00:00','2026-10-05 09:00:00'),
- (7,'Pemilik Bingkisan Kita','Bingkisan Kita','bingkisan@contoh.id','$2y$10$PLACEHOLDER_HASH','Aktif','0812-0000-0011','BKT-015',
+ (7,'Pemilik Bingkisan Kita','Bingkisan Kita','bingkisan@contoh.id','$2y$12$Y6/JqFF2CG8m0/o3xoSmJeUcvnnwMxRDrYm6.LcJBAVSuR./.eG7G','Aktif','0812-0000-0011','BKT-015',
   'Snack bucket untuk setiap momen.','Bandung','Bandung','Jawa Barat',NULL,NULL,NULL,NULL,NULL,1,'2026-10-06 10:00:00','2026-10-06 09:00:00'),
- (8,'Pemilik Ruang Hadiah','Ruang Hadiah','ruanghadiah@contoh.id','$2y$10$PLACEHOLDER_HASH','Aktif','0812-0000-0012','RHD-016',
+ (8,'Pemilik Ruang Hadiah','Ruang Hadiah','ruanghadiah@contoh.id','$2y$12$Y6/JqFF2CG8m0/o3xoSmJeUcvnnwMxRDrYm6.LcJBAVSuR./.eG7G','Aktif','0812-0000-0012','RHD-016',
   'Hampers pilihan.','Bandung','Bandung','Jawa Barat',NULL,NULL,NULL,NULL,NULL,1,'2026-10-07 10:00:00','2026-10-07 09:00:00');
 
 INSERT INTO kategori (id_kategori, nama_kategori, deskripsi) VALUES
