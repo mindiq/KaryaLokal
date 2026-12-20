@@ -6,7 +6,9 @@ use App\Models\Klien;
 use App\Models\Pembeli;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -27,7 +29,20 @@ class AuthController extends Controller
         $akun = $guard->getProvider()->retrieveByCredentials([$kunci => $data[$kunci]]);
 
         // password_get_info menolak hash placeholder dari SQL tanpa error 500
-        if (! $akun || ! password_get_info($akun->password)['algo'] || ! Hash::check($data['password'], $akun->password)) {
+        if (! $akun) {
+            Log::warning('Admin login gagal: akun tidak ditemukan', [
+                'username' => $data[$kunci],
+                'database' => DB::getDatabaseName(),
+            ]);
+            throw ValidationException::withMessages([$kunci => 'Data login tidak cocok.']);
+        }
+
+        if (! password_get_info($akun->password)['algo'] || ! Hash::check($data['password'], $akun->password)) {
+            Log::warning('Admin login gagal: password tidak cocok atau hash tidak valid', [
+                'username' => $data[$kunci],
+                'database' => DB::getDatabaseName(),
+                'hash_valid' => (bool) password_get_info($akun->password)['algo'],
+            ]);
             throw ValidationException::withMessages([$kunci => 'Data login tidak cocok.']);
         }
 
