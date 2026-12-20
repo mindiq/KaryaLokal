@@ -15,6 +15,7 @@ Entry point Vercel selalu menggunakan `cookie` sebagai session driver, sehingga 
 Entry point Vercel menggunakan session cookie dan log `stderr` jika `SESSION_DRIVER` atau `LOG_CHANNEL` tidak diatur. Sertifikat `config/aiven-ca.pem` dipakai otomatis untuk koneksi Aiven saat tersedia.
 
 Variabel alternatif yang juga dikenali entry point Vercel: `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD`, `MYSQL_URL`, `DATABASE_URL`, atau `AIVEN_DATABASE_URL`.
+Konfigurasi Laravel juga mengenali nama variabel alternatif ini saat menjalankan `php artisan migrate`, bukan hanya pada request runtime.
 
 Untuk memastikan API Aiven tidak tertutup firewall, tambahkan origin IP/Vercel atau pilih mode koneksi publik pada dashboard Aiven dan pastikan `MYSQL_ATTR_SSL_CA` tersedia melalui sertifikat `config/aiven-ca.pem`.
 

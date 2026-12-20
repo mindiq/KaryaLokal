@@ -45,12 +45,12 @@ return [
 
         'mysql' => [
             'driver' => 'mysql',
-            'url' => env('DB_URL'),
-            'host' => env('DB_HOST', '127.0.0.1'),
-            'port' => env('DB_PORT', '3306'),
-            'database' => env('DB_DATABASE', 'laravel'),
-            'username' => env('DB_USERNAME', 'root'),
-            'password' => env('DB_PASSWORD', ''),
+            'url' => env('DB_URL', env('MYSQL_URL', env('DATABASE_URL', env('AIVEN_DATABASE_URL')))),
+            'host' => env('DB_HOST', env('MYSQLHOST', env('MYSQL_HOST', env('AIVEN_HOST', '127.0.0.1')))),
+            'port' => env('DB_PORT', env('MYSQLPORT', env('MYSQL_PORT', env('AIVEN_PORT', '3306')))),
+            'database' => env('DB_DATABASE', env('MYSQLDATABASE', env('MYSQL_DATABASE', env('AIVEN_DATABASE', 'laravel')))),
+            'username' => env('DB_USERNAME', env('MYSQLUSER', env('MYSQL_USERNAME', env('AIVEN_USERNAME', 'root')))),
+            'password' => env('DB_PASSWORD', env('MYSQLPASSWORD', env('MYSQL_PASSWORD', env('AIVEN_PASSWORD', '')))),
             'unix_socket' => env('DB_SOCKET', ''),
             'charset' => env('DB_CHARSET', 'utf8mb4'),
             'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
