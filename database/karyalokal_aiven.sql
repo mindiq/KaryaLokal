@@ -438,9 +438,9 @@ SELECT o.id_pesanan, o.kode_pesanan, o.tgl_pesanan, o.nama_pembeli,
 --  DATA CONTOH (dari prototype Figma)
 -- =====================================================================
 INSERT INTO admin (id_admin, username, password, nama) VALUES
- (1,'admin.dewi','$2y$12$Y6/JqFF2CG8m0/o3xoSmJeUcvnnwMxRDrYm6.LcJBAVSuR./.eG7G','Dewi'),
- (2,'admin.karyalokal','$2y$12$Cxc/b/YBXz.3PJG21lrcBe4gsbRK1b/2typQ0qqXavNM5yO2sQyyC','Administrator KaryaLokal'),
- (3,'admin.karlok','$2y$12$k5HyqSX4XRtRKx2.3Bq2KeFaHYcM4MSGPKr979cPkhCd1qkWTJHFi','Administrator Karlok');
+ (1,'admin.dewi','$2y$12$nhbFySLeR88kVXXejJvPhOk4Cp5LOMKNILVZdD3B6wQ3pJnc4obqW','Dewi'),
+ (2,'admin.karyalokal','$2y$12$B7wVvgH67nzj1jexFD3mzuhr9qUah2wYFBbbHywOLUneotnxlF09C','Administrator KaryaLokal'),
+ (3,'admin.karlok','$2y$12$IcNAoL42ouOFjG8EGcd0DO7oJZx4bdE9lVaJkaAV6buz3OkcfZ2Ya','Administrator Karlok');
 
 INSERT INTO pembeli (id_pembeli, nama_pembeli, email, password, no_hp) VALUES
  (1,'Nadia Amalia','nadia.amalia@email.com','$2y$12$Y6/JqFF2CG8m0/o3xoSmJeUcvnnwMxRDrYm6.LcJBAVSuR./.eG7G','0813-4455-6677'),

@@ -21,6 +21,7 @@ class AuthController extends Controller
         $peran = $request->route('peran');
         $kunci = $peran === 'admin' ? 'username' : 'email';
         $data = $request->validate([$kunci => 'required|string', 'password' => 'required|string']);
+        $data[$kunci] = trim($data[$kunci]);
 
         $guard = Auth::guard($peran);
         $akun = $guard->getProvider()->retrieveByCredentials([$kunci => $data[$kunci]]);
