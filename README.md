@@ -34,6 +34,19 @@ Login admin:
 - Username: `admin.karlok`
 - Password: `karlok123`
 
+Untuk sinkronisasi awal database Aiven pada Vercel, set environment variable rahasia
+`ADMIN_RESET_TOKEN` di Vercel, redeploy, lalu panggil endpoint berikut dengan header
+`X-Admin-Reset-Token` bernilai token yang sama:
+
+```bash
+curl -X POST https://karyalokal-eta.vercel.app/internal/admin-reset \
+  -H "X-Admin-Reset-Token: <ADMIN_RESET_TOKEN>"
+```
+
+Endpoint tersebut menjalankan migrasi dan memastikan akun `admin.karyalokal` menggunakan
+password `password123`. Jangan menyimpan `ADMIN_RESET_TOKEN` dalam repository atau mengeksposnya
+pada file Blade, JavaScript, log, atau hasil screenshot.
+
 Untuk mengganti password admin melalui Laravel:
 
 ```bash
