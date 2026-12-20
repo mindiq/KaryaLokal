@@ -25,6 +25,9 @@ $cacheVars = [
 ];
 
 if (getenv('VERCEL') !== false) {
+    $cacheVars['APP_ENV'] = 'production';
+    $cacheVars['APP_DEBUG'] = 'false';
+
     $getEnvironmentValue = static function (array $names) {
         foreach ($names as $name) {
             $value = $_ENV[$name] ?? $_SERVER[$name] ?? getenv($name);
