@@ -7,6 +7,7 @@ Vercel membangun aset frontend dengan `npm run build` dan menangani request Lara
 - `APP_KEY` — buat dengan `php artisan key:generate --show`, lalu simpan nilainya di Vercel; jangan commit key ke repository.
 - `APP_ENV=production`, `APP_DEBUG=false`, dan `APP_URL` sesuai URL deployment.
 - `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` untuk database MySQL produksi.
+- Gunakan kredensial database Aiven yang sama untuk build dan runtime. Jangan menggunakan database lokal atau database dengan nama/schema berbeda pada environment Vercel.
 - `SESSION_DRIVER=cookie` direkomendasikan untuk Vercel agar sesi tidak bergantung pada tabel database atau filesystem serverless.
 - Sertifikat Aiven tersedia di `config/aiven-ca.pem` dan dipakai otomatis saat koneksi MySQL dijalankan di Vercel.
 

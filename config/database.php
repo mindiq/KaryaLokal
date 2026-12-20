@@ -2,6 +2,17 @@
 
 use Illuminate\Support\Str;
 
+$mysqlSslCa = env('MYSQL_ATTR_SSL_CA');
+if ($mysqlSslCa === null && (
+    env('VERCEL') !== null
+    || env('AIVEN_HOST') !== null
+    || env('AIVEN_DATABASE') !== null
+    || env('AIVEN_DATABASE_URL') !== null
+)) {
+    $aivenCa = base_path('config/aiven-ca.pem');
+    $mysqlSslCa = file_exists($aivenCa) ? $aivenCa : null;
+}
+
 return [
 
     /*
@@ -59,7 +70,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                PDO::MYSQL_ATTR_SSL_CA => $mysqlSslCa,
             ]) : [],
         ],
 
