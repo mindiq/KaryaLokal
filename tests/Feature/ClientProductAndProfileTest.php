@@ -137,7 +137,7 @@ class ClientProductAndProfileTest extends TestCase
             'hari_operasional' => 'Senin-Sabtu',
             'jam_buka' => '09:00',
             'jam_tutup' => '17:00',
-            'logo' => UploadedFile::fake()->image('logo.png'),
+            'logo' => UploadedFile::fake()->image('logo.jpeg'),
         ]);
 
         $response->assertRedirect();

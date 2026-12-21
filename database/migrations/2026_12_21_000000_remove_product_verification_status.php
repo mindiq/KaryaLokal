@@ -11,6 +11,8 @@ return new class extends Migration
             return;
         }
 
+        DB::statement('ALTER TABLE user_client MODIFY logo_toko TEXT NULL');
+
         DB::statement(
             "UPDATE produk
              SET status_produk = 'Aktif',

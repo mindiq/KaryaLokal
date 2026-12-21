@@ -86,7 +86,7 @@ class ProdukController extends Controller
             'stok' => 'required|integer|min:0|max:100000',
 
             'foto' => ($baru ? 'required' : 'nullable') . '|array|max:5',
-            'foto.*' => 'image|mimes:jpg,jpeg,png|max:5120',
+            'foto.*' => 'image|mimes:jpg,jpeg,png|extensions:jpg,jpeg,png|max:5120',
 
             'hapus_foto' => 'nullable|array|max:5',
             'hapus_foto.*' => 'integer|distinct',

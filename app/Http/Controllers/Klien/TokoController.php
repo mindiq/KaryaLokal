@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Klien;
 use App\Http\Controllers\Controller;
 use App\Models\Pesanan;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 
 class TokoController extends Controller
 {
@@ -54,43 +53,19 @@ class TokoController extends Controller
             'hari_operasional' => 'nullable|string|max:60',
             'jam_buka' => 'nullable|date_format:H:i',
             'jam_tutup' => 'nullable|date_format:H:i',
-            'logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'logo' => 'nullable|image|mimes:jpg,jpeg,png|extensions:jpg,jpeg,png|max:2048',
         ]);
 
         if ($file = $request->file('logo')) {
-            $direktori = public_path('uploads/logo');
-            try {
-                if (! is_dir($direktori)) {
-                    if (! mkdir($direktori, 0755, true) && ! is_dir($direktori)) {
-                        throw new \RuntimeException('Folder penyimpanan logo tidak dapat dibuat.');
-                    }
-                }
-
-                if (! is_writable($direktori)) {
-                    throw new \RuntimeException('Folder penyimpanan logo tidak dapat ditulis.');
-                }
-
-                $nama = $file->hashName();
-                $file->move($direktori, $nama);
-                $data['logo_toko'] = "/uploads/logo/$nama";
-            } catch (\Throwable $exception) {
-                throw ValidationException::withMessages([
-                    'logo' => 'Logo tidak dapat disimpan pada server saat ini. Coba simpan profil tanpa mengganti logo.',
-                ]);
-            }
+            $mime = $file->getMimeType();
+            $mime = $mime === 'image/jpeg' ? 'image/jpeg' : 'image/png';
+            $data['logo_toko'] = 'data:'.$mime.';base64,'.base64_encode(
+                file_get_contents($file->getRealPath())
+            );
         }
         unset($data['logo']);
         $klien = $this->klien();
-        $logoLama = $klien->logo_toko;
         $klien->update($data);
-
-        if (isset($data['logo_toko']) && $logoLama && $logoLama !== $data['logo_toko']) {
-            $namaLogo = basename($logoLama);
-            $pathLogo = public_path('uploads/logo/'.$namaLogo);
-            if (is_file($pathLogo)) {
-                @unlink($pathLogo);
-            }
-        }
 
         return back()->with('sukses', 'Profil toko disimpan.');
     }
