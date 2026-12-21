@@ -13,6 +13,22 @@ use Throwable;
 
 class ProdukController extends Controller
 {
+    private function dataFoto($file): string
+    {
+        $isi = file_get_contents($file->getRealPath());
+        if (! is_string($isi) || $isi === '') {
+            throw ValidationException::withMessages([
+                'foto' => 'Satu atau lebih foto tidak dapat dibaca.',
+            ]);
+        }
+
+        $mime = $file->getMimeType() === 'image/png'
+            ? 'image/png'
+            : 'image/jpeg';
+
+        return 'data:' . $mime . ';base64,' . base64_encode($isi);
+    }
+
     private function milikSaya(Produk $produk): void
     {
         abort_unless(
@@ -23,6 +39,10 @@ class ProdukController extends Controller
 
     private function hapusFileFoto(string $fileFoto): void
     {
+        if (str_starts_with($fileFoto, 'data:image/')) {
+            return;
+        }
+
         $namaFile = basename($fileFoto);
         $path = public_path('uploads/produk/' . $namaFile);
 
@@ -93,6 +113,11 @@ class ProdukController extends Controller
 
             'utama' => 'nullable|integer',
         ]);
+
+        if ($baru && DB::getDriverName() === 'mysql') {
+            DB::statement('ALTER TABLE produk MODIFY foto MEDIUMTEXT NULL');
+            DB::statement('ALTER TABLE produk_foto MODIFY file_foto MEDIUMTEXT NOT NULL');
+        }
 
         $unggahan = $request->file('foto', []);
         $unggahan = is_array($unggahan) ? $unggahan : [];
@@ -183,26 +208,10 @@ class ProdukController extends Controller
                 // Tentukan urutan foto berikutnya.
                 $urutan = (int) $target->fotos()->max('urutan');
 
-                $direktori = public_path('uploads/produk');
-
-                if (!is_dir($direktori)) {
-                    if (!mkdir($direktori, 0755, true) && !is_dir($direktori)) {
-                        throw new \RuntimeException(
-                            'Folder penyimpanan foto tidak dapat dibuat.'
-                        );
-                    }
-                }
-
                 // Simpan foto baru.
                 foreach ($unggahan as $file) {
-                    $nama = $file->hashName();
-
-                    $file->move($direktori, $nama);
-
-                    $fileBaru[] = $direktori . DIRECTORY_SEPARATOR . $nama;
-
                     $target->fotos()->create([
-                        'file_foto' => "/uploads/produk/$nama",
+                        'file_foto' => $this->dataFoto($file),
                         'urutan' => ++$urutan,
                         'is_utama' => 0,
                     ]);

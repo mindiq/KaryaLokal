@@ -126,7 +126,7 @@ CREATE TABLE produk (
   stok          INT UNSIGNED NOT NULL DEFAULT 0,
   status_produk ENUM('Aktif','Disembunyikan') NOT NULL DEFAULT 'Aktif',
   harga         DECIMAL(12,0) NOT NULL,
-  foto          VARCHAR(500) NULL,                    -- foto utama
+  foto          MEDIUMTEXT NULL,                      -- foto utama
   -- tambahan alur verifikasi (activity & sequence diagram)
   verified_by   BIGINT UNSIGNED NULL,                 -- admin pemverifikasi (relasi "memverifikasi")
   catatan_admin VARCHAR(500) NULL,                    -- catatan perbaikan saat ditolak
@@ -153,7 +153,7 @@ CREATE TABLE produk (
 CREATE TABLE produk_foto (
   id_foto    BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   produk_id  BIGINT UNSIGNED NOT NULL,
-  file_foto  VARCHAR(500) NOT NULL,
+  file_foto  MEDIUMTEXT NOT NULL,
   is_utama   TINYINT(1) NOT NULL DEFAULT 0,
   urutan     TINYINT UNSIGNED NOT NULL DEFAULT 0,
   penanda_utama TINYINT AS (IF(is_utama = 1, 1, NULL)) STORED,
