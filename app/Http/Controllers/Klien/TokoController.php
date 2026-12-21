@@ -109,23 +109,29 @@ class TokoController extends Controller
             'logo' => 'nullable|image|mimes:jpg,jpeg,png|extensions:jpg,jpeg,png|max:1024',
         ]);
 
-        if ($file = $request->file('logo')) {
-            $data['logo_toko'] = $this->kompresLogo($request);
-        }
         unset($data['logo']);
         $klien = $this->klien();
+
+        $logoGagal = false;
+        if ($request->hasFile('logo')) {
+            try {
+                $data['logo_toko'] = $this->kompresLogo($request);
+            } catch (\Throwable $exception) {
+                unset($data['logo_toko']);
+                $logoGagal = true;
+            }
+        }
+
         try {
             $klien->update($data);
         } catch (QueryException $exception) {
-            if ($request->hasFile('logo')) {
-                throw ValidationException::withMessages([
-                    'logo' => 'Logo belum dapat disimpan. Silakan coba gambar JPG/PNG yang lebih kecil dari 1 MB.',
-                ]);
-            }
-
-            throw $exception;
+            unset($data['logo_toko']);
+            $logoGagal = true;
+            $klien->update($data);
         }
 
-        return back()->with('sukses', 'Profil toko disimpan.');
+        return $logoGagal
+            ? back()->with('gagal', 'Data profil berhasil disimpan, tetapi logo belum dapat disimpan pada server saat ini.')
+            : back()->with('sukses', 'Profil toko disimpan.');
     }
 }
