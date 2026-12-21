@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Klien;
 use App\Models\Pembeli;
 use Tests\TestCase;
 
@@ -19,7 +20,7 @@ class AuthLogoutTest extends TestCase
             ->actingAs($pembeli, 'pembeli')
             ->post('/logout');
 
-        $response->assertRedirect(route('katalog'));
+        $response->assertRedirect(route('beranda'));
         $this->assertGuest('pembeli');
     }
 
@@ -35,7 +36,24 @@ class AuthLogoutTest extends TestCase
             ->actingAs($pembeli, 'pembeli')
             ->get('/logout');
 
-        $response->assertRedirect(route('katalog'));
+        $response->assertRedirect(route('beranda'));
         $this->assertGuest('pembeli');
+    }
+
+    public function test_klien_can_logout_to_homepage(): void
+    {
+        $klien = new Klien([
+            'nama_pemilik' => 'Penjual Uji',
+            'nama_toko' => 'Toko Uji',
+            'email' => 'klien@example.com',
+        ]);
+        $klien->id_client = 1;
+
+        $response = $this
+            ->actingAs($klien, 'klien')
+            ->post('/klien/logout');
+
+        $response->assertRedirect(route('beranda'));
+        $this->assertGuest('klien');
     }
 }

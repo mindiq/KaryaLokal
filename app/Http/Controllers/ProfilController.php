@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Validation\Rule;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
+
+class ProfilController extends Controller
+{
+    public function edit()
+    {
+        $pembeli = auth('pembeli')->user();
+
+        return view('pembeli.profil', [
+            'pembeli' => $pembeli,
+            'alamatUtama' => $pembeli->alamatUtama(),
+        ]);
+    }
+
+    public function update(Request $request)
+    {
+        $data = $request->validate([
+            'nama_pembeli' => 'required|string|max:120',
+            'email' => [
+                'required',
+                'email',
+                'max:150',
+                Rule::unique('pembeli', 'email')->ignore($request->user('pembeli')->id_pembeli, 'id_pembeli'),
+            ],
+            'no_hp' => 'required|string|max:20',
+            'alamat' => 'nullable|required_with:kota_kecamatan,kode_pos|string|max:300',
+            'kota_kecamatan' => 'nullable|required_with:alamat,kode_pos|string|max:120',
+            'kode_pos' => 'nullable|required_with:alamat,kota_kecamatan|digits:5',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'hapus_foto' => 'nullable|boolean',
+        ], [], [
+            'nama_pembeli' => 'nama pembeli',
+            'email' => 'email',
+            'no_hp' => 'nomor HP',
+            'alamat' => 'alamat',
+            'kota_kecamatan' => 'kota/kecamatan',
+            'kode_pos' => 'kode pos',
+            'foto' => 'foto',
+            'hapus_foto' => 'hapus foto',
+        ]);
+
+        $pembeli = auth('pembeli')->user();
+        $pembeli->update([
+            'nama_pembeli' => $data['nama_pembeli'],
+            'email' => $data['email'],
+            'no_hp' => $data['no_hp'],
+        ]);
+
+        $alamatDiisi = collect([
+            trim((string) ($data['alamat'] ?? '')),
+            trim((string) ($data['kota_kecamatan'] ?? '')),
+            trim((string) ($data['kode_pos'] ?? '')),
+        ]);
+
+        if ($alamatDiisi->every(fn ($value) => $value === '')) {
+            $id = (int) $pembeli->id_pembeli;
+            Storage::disk('local')->delete("profil/$id.json");
+        } else {
+            $pembeli->simpanAlamatUtama([
+                'alamat' => trim((string) ($data['alamat'] ?? '')),
+                'kota_kecamatan' => trim((string) ($data['kota_kecamatan'] ?? '')),
+                'kode_pos' => trim((string) ($data['kode_pos'] ?? '')),
+            ]);
+        }
+
+        if ($request->boolean('hapus_foto') || $request->hasFile('foto')) {
+            $fotoProfil = null;
+
+            if (! $request->boolean('hapus_foto') && $request->hasFile('foto')) {
+                try {
+                    $foto = $request->file('foto');
+                    $isiFoto = file_get_contents($foto->getRealPath());
+                    if (! is_string($isiFoto) || $isiFoto === '') {
+                        throw new \RuntimeException('Isi foto profil tidak dapat dibaca.');
+                    }
+                    $mime = $foto->getMimeType() === 'image/png' ? 'image/png' : 'image/jpeg';
+                    $fotoProfil = 'data:' . $mime . ';base64,' . base64_encode($isiFoto);
+                } catch (\Throwable) {
+                    throw ValidationException::withMessages([
+                        'foto' => 'Foto profil tidak dapat diproses. Gunakan JPG atau PNG berukuran maksimal 2 MB.',
+                    ]);
+                }
+            }
+
+            try {
+                $pembeli->update(['foto_pembeli' => $fotoProfil]);
+            } catch (QueryException) {
+                if (DB::getDriverName() === 'mysql') {
+                    DB::statement('ALTER TABLE pembeli MODIFY foto_pembeli MEDIUMTEXT NULL');
+                    $pembeli->update(['foto_pembeli' => $fotoProfil]);
+                } else {
+                    throw ValidationException::withMessages([
+                        'foto' => 'Foto profil tidak dapat disimpan.',
+                    ]);
+                }
+            }
+
+            $id = (int) $pembeli->id_pembeli;
+            $direktori = public_path('uploads/profil');
+            foreach (['jpg', 'png'] as $ext) {
+                $fileLama = $direktori.DIRECTORY_SEPARATOR.$id.'.'.$ext;
+                if (is_file($fileLama)) {
+                    @unlink($fileLama);
+                }
+            }
+        }
+
+        return back()->with('sukses', 'Profil pembeli berhasil diperbarui.');
+    }
+}

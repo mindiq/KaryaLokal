@@ -10,7 +10,7 @@
 @php($area = request()->is('admin', 'admin/*') ? 'admin' : (request()->is('klien', 'klien/*') ? 'klien' : 'pembeli'))
 <header class="atas">
     <div class="wadah">
-        <a class="merek" href="{{ $area === 'pembeli' ? route('katalog') : url($area) }}">Karya<span>Lokal</span></a>
+        <a class="merek" href="{{ route('beranda') }}">Karya<span>Lokal</span></a>
         <nav>
             @if ($area === 'admin')
                 @auth('admin')
@@ -37,13 +37,22 @@
                 @auth('pembeli')
                     <a href="{{ route('keranjang') }}">Keranjang ({{ auth('pembeli')->user()->keranjang()->count() }})</a>
                     <a href="{{ route('pesanan') }}">Pesanan saya</a>
+                    <a href="{{ route('profil') }}" class="profil-summary-link" aria-label="Buka profil pembeli">
+                        @if (auth('pembeli')->user()->fotoUrl())
+                            <img class="profil-summary-foto" src="{{ auth('pembeli')->user()->fotoUrl() }}" alt="">
+                        @else
+                            <span class="profil-summary-inisial">{{ auth('pembeli')->user()->inisial() }}</span>
+                        @endif
+                        <span>Profil</span>
+                    </a>
                     <details class="profil" id="menu-profil-pembeli">
-                        <summary aria-label="Menu profil">Profil</summary>
+                        <summary aria-label="Menu profil" title="Menu profil">⌄</summary>
                         <div class="profil-panel">
                             <strong>{{ auth('pembeli')->user()->nama_pembeli }}</strong>
                             <small class="redup">{{ auth('pembeli')->user()->email }}</small>
                             <small class="redup">{{ auth('pembeli')->user()->no_hp }}</small>
                             <hr>
+                            <a href="{{ route('profil') }}">Profil saya</a>
                             <form method="post" action="{{ route('logout') }}">
                                 @csrf
                                 <button type="submit" class="tautan profil-keluar">Keluar</button>

@@ -7,6 +7,7 @@ use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\Klien;
 use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\PesananController;
+use App\Http\Controllers\ProfilController;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -75,6 +76,9 @@ Route::controller(AuthController::class)->group(function () {
 
 // ---------- Pembeli ----------
 Route::middleware('auth:pembeli')->group(function () {
+    Route::get('/profil', [ProfilController::class, 'edit'])->name('profil');
+    Route::put('/profil', [ProfilController::class, 'update'])->name('profil.simpan');
+
     Route::get('/keranjang', [KeranjangController::class, 'index'])->name('keranjang');
     Route::post('/keranjang/{produk}', [KeranjangController::class, 'tambah'])->name('keranjang.tambah');
     Route::patch('/keranjang/{item}', [KeranjangController::class, 'ubah'])->name('keranjang.ubah');

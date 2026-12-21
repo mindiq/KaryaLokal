@@ -49,7 +49,7 @@ class AuthController extends Controller
         $guard->login($akun);
         $request->session()->regenerate();
 
-        return redirect()->intended(route($peran === 'pembeli' ? 'katalog' : "$peran.dashboard"));
+        return redirect()->intended(route($peran === 'pembeli' ? 'beranda' : "$peran.dashboard"));
     }
 
     public function formDaftar(Request $request)
@@ -77,7 +77,7 @@ class AuthController extends Controller
 
         return $peran === 'klien'
             ? redirect()->route('klien.dashboard')->with('sukses', 'Pendaftaran terkirim. Tunggu verifikasi admin.')
-            : redirect()->intended(route('katalog'))->with('sukses', 'Akun berhasil dibuat.');
+            : redirect()->intended(route('beranda'))->with('sukses', 'Akun berhasil dibuat.');
     }
 
     public function logout(Request $request)
@@ -86,6 +86,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('katalog');
+        return redirect()->route('beranda');
     }
 }

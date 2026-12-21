@@ -11,7 +11,14 @@ return new class extends Migration
             return;
         }
 
+        DB::statement('DROP TRIGGER IF EXISTS trg_produk_aktif');
+
         DB::statement('ALTER TABLE user_client MODIFY logo_toko TEXT NULL');
+
+        DB::statement(
+            "ALTER TABLE produk MODIFY status_produk
+             ENUM('Pending','Aktif','Ditolak','Disembunyikan') NOT NULL DEFAULT 'Aktif'"
+        );
 
         DB::statement(
             "UPDATE produk
