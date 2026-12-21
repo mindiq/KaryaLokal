@@ -61,3 +61,16 @@ fieldset{border:1px solid var(--garis);border-radius:8px;margin-bottom:12px}
     .dashboard-canvas,.dashboard-canvas canvas{height:280px!important}
     .dashboard-aktivitas td:first-child{width:110px}
 }
+.profil{position:relative}
+.profil summary{list-style:none;cursor:pointer;color:var(--daun)}
+.profil summary::-webkit-details-marker{display:none}
+.profil summary:focus-visible{outline:2px solid var(--daun);outline-offset:4px;border-radius:4px}
+.profil-panel{position:absolute;top:calc(100% + 10px);right:0;width:220px;min-width:220px;max-width:calc(100vw - 32px);z-index:1000;background:var(--kertas);border:1px solid var(--garis);border-radius:12px;padding:14px;box-shadow:0 8px 24px rgba(37,48,42,.12)}
+.profil-panel strong,.profil-panel small{display:block;overflow-wrap:anywhere}
+.profil-panel small{margin-top:2px}
+.profil-panel hr{border:0;border-top:1px solid var(--garis);margin:12px 0}
+.profil-panel form{margin:0}
+.profil-keluar{width:100%;text-align:left;color:var(--rona)}
+@media (max-width:700px){
+    .profil-panel{position:fixed;top:64px;right:16px}
+}

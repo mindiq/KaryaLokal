@@ -37,7 +37,19 @@
                 @auth('pembeli')
                     <a href="{{ route('keranjang') }}">Keranjang ({{ auth('pembeli')->user()->keranjang()->count() }})</a>
                     <a href="{{ route('pesanan') }}">Pesanan saya</a>
-                    <a href="{{ route('logout') }}">Keluar</a>
+                    <details class="profil" id="menu-profil-pembeli">
+                        <summary aria-label="Menu profil">Profil</summary>
+                        <div class="profil-panel">
+                            <strong>{{ auth('pembeli')->user()->nama_pembeli }}</strong>
+                            <small class="redup">{{ auth('pembeli')->user()->email }}</small>
+                            <small class="redup">{{ auth('pembeli')->user()->no_hp }}</small>
+                            <hr>
+                            <form method="post" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="tautan profil-keluar">Keluar</button>
+                            </form>
+                        </div>
+                    </details>
                 @else
                     <a href="{{ route('keranjang') }}">Keranjang</a>
                     <a href="{{ route('login') }}">Masuk</a>
@@ -57,6 +69,29 @@
     @yield('isi')
 </main>
 <footer class="wadah">KaryaLokal — hadiah dan kerajinan dari UMKM lokal.</footer>
+@auth('pembeli')
+@push('skrip')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const menuProfil = document.getElementById('menu-profil-pembeli');
+        if (!menuProfil) return;
+
+        document.addEventListener('click', function (event) {
+            if (!menuProfil.contains(event.target)) {
+                menuProfil.open = false;
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                menuProfil.open = false;
+                menuProfil.querySelector('summary')?.focus();
+            }
+        });
+    });
+</script>
+@endpush
+@endauth
 @stack('skrip')
 </body>
 </html>
