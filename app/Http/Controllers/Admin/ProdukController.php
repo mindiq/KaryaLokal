@@ -13,10 +13,10 @@ class ProdukController extends Controller
 {
     public function index(Request $request)
     {
-        $status = $request->query('status', 'Pending');
+        $status = $request->query('status', 'Aktif');
 
         abort_unless(
-            in_array($status, ['Pending', 'Aktif', 'Ditolak'], true),
+            in_array($status, ['Aktif', 'Disembunyikan'], true),
             404
         );
 
@@ -40,7 +40,7 @@ class ProdukController extends Controller
     public function setujui(Produk $produk)
     {
         abort_unless(
-            in_array($produk->status_produk, ['Pending', 'Ditolak'], true),
+            $produk->status_produk === 'Disembunyikan',
             403
         );
 
@@ -49,10 +49,7 @@ class ProdukController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            abort_unless(
-                in_array($produk->status_produk, ['Pending', 'Ditolak'], true),
-                403
-            );
+            abort_unless($produk->status_produk === 'Disembunyikan', 403);
 
             $produk->update([
                 'status_produk' => 'Aktif',
@@ -81,7 +78,7 @@ class ProdukController extends Controller
         ]);
 
         abort_unless(
-            in_array($produk->status_produk, ['Pending', 'Aktif'], true),
+            in_array($produk->status_produk, ['Aktif', 'Disembunyikan'], true),
             403
         );
 
@@ -91,12 +88,12 @@ class ProdukController extends Controller
                 ->firstOrFail();
 
             abort_unless(
-                in_array($produk->status_produk, ['Pending', 'Aktif'], true),
+                in_array($produk->status_produk, ['Aktif', 'Disembunyikan'], true),
                 403
             );
 
             $produk->update([
-                'status_produk' => 'Ditolak',
+                'status_produk' => 'Disembunyikan',
                 'catatan_admin' => $data['catatan_admin'],
                 'verified_by' => auth('admin')->id(),
                 'disetujui_pada' => null,
@@ -113,8 +110,8 @@ class ProdukController extends Controller
         });
 
         return redirect()
-            ->route('admin.produk', ['status' => 'Ditolak'])
-            ->with('sukses', 'Produk berhasil ditolak.');
+            ->route('admin.produk', ['status' => 'Disembunyikan'])
+            ->with('sukses', 'Produk berhasil disembunyikan.');
     }
 
     public function tampilkan(Produk $produk)

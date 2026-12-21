@@ -57,12 +57,29 @@ class TokoController extends Controller
         ]);
 
         if ($file = $request->file('logo')) {
+            $direktori = public_path('uploads/logo');
+            if (! is_dir($direktori)) {
+                if (! mkdir($direktori, 0755, true) && ! is_dir($direktori)) {
+                    throw new \RuntimeException('Folder penyimpanan logo tidak dapat dibuat.');
+                }
+            }
+
             $nama = $file->hashName();
-            $file->move(public_path('uploads/logo'), $nama);
+            $file->move($direktori, $nama);
             $data['logo_toko'] = "/uploads/logo/$nama";
         }
         unset($data['logo']);
-        $this->klien()->update($data);
+        $klien = $this->klien();
+        $logoLama = $klien->logo_toko;
+        $klien->update($data);
+
+        if (isset($data['logo_toko']) && $logoLama && $logoLama !== $data['logo_toko']) {
+            $namaLogo = basename($logoLama);
+            $pathLogo = public_path('uploads/logo/'.$namaLogo);
+            if (is_file($pathLogo)) {
+                @unlink($pathLogo);
+            }
+        }
 
         return back()->with('sukses', 'Profil toko disimpan.');
     }

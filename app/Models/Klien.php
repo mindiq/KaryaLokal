@@ -9,7 +9,27 @@ class Klien extends Authenticatable
 {
     protected $table = 'user_client';
     protected $primaryKey = 'id_client';
-    protected $guarded = [];
+    protected $fillable = [
+        'nama_pemilik',
+        'nama_toko',
+        'email',
+        'password',
+        'status_akun',
+        'no_hp',
+        'kode_toko',
+        'deskripsi_usaha',
+        'alamat_usaha',
+        'kota',
+        'provinsi',
+        'logo_toko',
+        'tahun_berdiri',
+        'hari_operasional',
+        'jam_buka',
+        'jam_tutup',
+        'alasan_nonaktif',
+        'diverifikasi_oleh',
+        'waktu_verifikasi',
+    ];
     protected $hidden = ['password'];
     protected $rememberTokenName = '';
 

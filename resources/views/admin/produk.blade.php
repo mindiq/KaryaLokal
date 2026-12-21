@@ -1,11 +1,11 @@
 
 @extends('layouts.app')
-@section('judul', 'Verifikasi produk')
+@section('judul', 'Kelola produk')
 @section('isi')
 <h1>Produk</h1>
 
 <nav class="chip">
-    @foreach (['Pending', 'Aktif', 'Ditolak'] as $s)
+    @foreach (['Aktif', 'Disembunyikan'] as $s)
         <a href="{{ route('admin.produk', ['status' => $s]) }}"
            @class(['pilih' => $s === $status])>
             {{ $s }}

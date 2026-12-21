@@ -26,25 +26,7 @@
         <p>{{ $produk->deskripsi }}</p>
         <p>Stok: {{ $produk->stok }}</p>
 
-        @if ($produk->status_produk === 'Pending')
-            <form method="post"
-                  action="{{ route('admin.produk.setujui', $produk) }}">
-                @csrf
-                <button class="tombol">Setujui produk</button>
-            </form>
-
-            <form method="post"
-                  action="{{ route('admin.produk.sembunyikan', $produk) }}"
-                  class="panel">
-                @csrf
-                <label>
-                    Alasan penolakan
-                    <textarea name="catatan_admin" required></textarea>
-                </label>
-                <button class="tombol garis">Tolak produk</button>
-            </form>
-
-        @elseif ($produk->status_produk === 'Aktif')
+        @if ($produk->status_produk === 'Aktif')
             <form method="post"
                   action="{{ route('admin.produk.unggulan', $produk) }}">
                 @csrf
@@ -66,9 +48,9 @@
                 <button class="tombol garis">Tolak / sembunyikan produk</button>
             </form>
 
-        @elseif ($produk->status_produk === 'Ditolak')
+        @elseif ($produk->status_produk === 'Disembunyikan')
             <p class="pesan gagal">
-                Produk ditolak.
+                Produk disembunyikan.
                 Alasan: {{ $produk->catatan_admin }}
             </p>
 

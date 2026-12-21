@@ -105,7 +105,7 @@ class ProdukController extends Controller
         $fileLama = [];
 
         try {
-            $hasil = DB::transaction(function () use (
+            DB::transaction(function () use (
                 $produk,
                 $baru,
                 $data,
@@ -123,10 +123,6 @@ class ProdukController extends Controller
 
                     $this->milikSaya($target);
                 }
-
-                $statusSebelumnya = $baru
-                    ? null
-                    : $target->status_produk;
 
                 // Ambil foto yang benar-benar dimiliki produk.
                 $hapus = $target->fotos()
@@ -167,18 +163,11 @@ class ProdukController extends Controller
 
                 if ($baru) {
                     $target->fill([
-                        'status_produk' => 'Pending',
+                        'status_produk' => 'Aktif',
                         'diajukan_pada' => now(),
-                        'disetujui_pada' => null,
+                        'disetujui_pada' => now(),
                         'verified_by' => null,
-                    ]);
-                } elseif ($statusSebelumnya === 'Ditolak') {
-                    // Produk yang ditolak diajukan ulang.
-                    $target->fill([
-                        'status_produk' => 'Pending',
-                        'diajukan_pada' => now(),
-                        'disetujui_pada' => null,
-                        'verified_by' => null,
+                        'catatan_admin' => null,
                     ]);
                 }
 
@@ -253,7 +242,6 @@ class ProdukController extends Controller
                     $target->save();
                 }
 
-                return $statusSebelumnya;
             });
 
         } catch (Throwable $e) {
@@ -272,13 +260,9 @@ class ProdukController extends Controller
             $this->hapusFileFoto($fileFoto);
         }
 
-        if ($baru) {
-            $pesan = 'Produk berhasil diajukan dan menunggu persetujuan admin.';
-        } elseif ($hasil === 'Ditolak') {
-            $pesan = 'Produk berhasil diajukan ulang dan menunggu persetujuan admin.';
-        } else {
-            $pesan = 'Produk berhasil diperbarui.';
-        }
+        $pesan = $baru
+            ? 'Produk berhasil ditambahkan dan langsung tampil di katalog.'
+            : 'Produk berhasil diperbarui.';
 
         return redirect()
             ->route('klien.dashboard')
