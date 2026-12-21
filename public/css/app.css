@@ -41,6 +41,7 @@ fieldset{border:1px solid var(--garis);border-radius:8px;margin-bottom:12px}
 .status{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.82rem;background:#fff1cc}
 .status.aktif,.status.terverifikasi,.status.selesai{background:#dcefe1}.status.ditolak,.status.disembunyikan,.status.bukti-ditolak,.status.nonaktif{background:#f8dce1}.status.diproses{background:#dde8f6}
 .angka{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.angka b{display:block;font-size:2rem;font-family:Georgia,serif;color:var(--daun)}
+.profil-klien{display:flex;align-items:center;gap:16px}.profil-klien h1{margin:0 0 6px}.profil-klien p{margin:6px 0}.profil-klien .foto.logo{flex:none}
 .gulir{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--kertas)}th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--garis)}
 .aksi{display:flex;gap:12px}
 .halaman{display:flex;gap:16px;margin:20px 0}
