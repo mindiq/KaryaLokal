@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Klien;
 use App\Http\Controllers\Controller;
 use App\Models\Pesanan;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class TokoController extends Controller
 {
@@ -58,15 +59,25 @@ class TokoController extends Controller
 
         if ($file = $request->file('logo')) {
             $direktori = public_path('uploads/logo');
-            if (! is_dir($direktori)) {
-                if (! mkdir($direktori, 0755, true) && ! is_dir($direktori)) {
-                    throw new \RuntimeException('Folder penyimpanan logo tidak dapat dibuat.');
+            try {
+                if (! is_dir($direktori)) {
+                    if (! mkdir($direktori, 0755, true) && ! is_dir($direktori)) {
+                        throw new \RuntimeException('Folder penyimpanan logo tidak dapat dibuat.');
+                    }
                 }
-            }
 
-            $nama = $file->hashName();
-            $file->move($direktori, $nama);
-            $data['logo_toko'] = "/uploads/logo/$nama";
+                if (! is_writable($direktori)) {
+                    throw new \RuntimeException('Folder penyimpanan logo tidak dapat ditulis.');
+                }
+
+                $nama = $file->hashName();
+                $file->move($direktori, $nama);
+                $data['logo_toko'] = "/uploads/logo/$nama";
+            } catch (\Throwable $exception) {
+                throw ValidationException::withMessages([
+                    'logo' => 'Logo tidak dapat disimpan pada server saat ini. Coba simpan profil tanpa mengganti logo.',
+                ]);
+            }
         }
         unset($data['logo']);
         $klien = $this->klien();
