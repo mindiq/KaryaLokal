@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Pesanan;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 
 class TokoController extends Controller
 {
@@ -79,7 +81,21 @@ class TokoController extends Controller
             }
         }
 
-        $klien->update($data);
+        try {
+            $klien->update($data);
+        } catch (QueryException $exception) {
+            if (! $adaLogo) {
+                throw $exception;
+            }
+
+            if (DB::getDriverName() === 'mysql') {
+                DB::statement('ALTER TABLE user_client MODIFY logo_toko MEDIUMTEXT NULL');
+                $klien->update($data);
+            } else {
+                throw $exception;
+            }
+        }
+
         return back()->with('sukses', 'Profil toko disimpan.');
     }
 }
