@@ -53,7 +53,7 @@ class TokoController extends Controller
             'hari_operasional' => 'nullable|string|max:60',
             'jam_buka' => 'nullable|date_format:H:i',
             'jam_tutup' => 'nullable|date_format:H:i',
-            'logo' => 'nullable|image|mimes:jpg,jpeg,png|extensions:jpg,jpeg,png|max:2048',
+            'logo' => 'nullable|image|mimes:jpg,jpeg,png|extensions:jpg,jpeg,png|max:1024',
         ]);
 
         if ($file = $request->file('logo')) {

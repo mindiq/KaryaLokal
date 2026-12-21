@@ -10,7 +10,7 @@
     <label>Jam buka <input type="time" name="jam_buka" value="{{ old('jam_buka', substr((string) $klien->jam_buka, 0, 5)) }}"></label>
     <label>Jam tutup <input type="time" name="jam_tutup" value="{{ old('jam_tutup', substr((string) $klien->jam_tutup, 0, 5)) }}"></label>
     <label>Deskripsi usaha <textarea name="deskripsi_usaha" rows="5">{{ old('deskripsi_usaha', $klien->deskripsi_usaha) }}</textarea></label>
-    <label>Logo toko (JPG/PNG, maks. 2 MB) <input type="file" name="logo" accept=".jpg,.jpeg,.png"></label>
+    <label>Logo toko (JPG/PNG, maks. 1 MB) <input type="file" name="logo" accept=".jpg,.jpeg,.png"></label>
     <button class="tombol">Simpan</button>
 </form>
 @endsection

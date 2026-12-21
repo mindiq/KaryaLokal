@@ -24,7 +24,7 @@ class ClientProductAndProfileTest extends TestCase
             $table->string('password');
             $table->string('status_akun')->default('Aktif');
             $table->string('no_hp');
-            $table->string('logo_toko')->nullable();
+            $table->text('logo_toko')->nullable();
             $table->text('deskripsi_usaha')->nullable();
             $table->string('alamat_usaha')->nullable();
             $table->string('kota')->nullable();

@@ -63,7 +63,7 @@ CREATE TABLE user_client (
   alamat_usaha     VARCHAR(255) NULL,
   kota             VARCHAR(80)  NULL,
   provinsi         VARCHAR(80)  NULL,
-  logo_toko        VARCHAR(500) NULL,
+  logo_toko        MEDIUMTEXT NULL,
   tahun_berdiri    SMALLINT UNSIGNED NULL,
   hari_operasional VARCHAR(60)  NULL,
   jam_buka         TIME NULL,
