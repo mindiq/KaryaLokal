@@ -45,3 +45,19 @@ fieldset{border:1px solid var(--garis);border-radius:8px;margin-bottom:12px}
 .gulir{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--kertas)}th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--garis)}
 .aksi{display:flex;gap:12px}
 .halaman{display:flex;gap:16px;margin:20px 0}
+.dashboard-grafik h2,.dashboard-aktivitas h2{margin-top:0}
+.dashboard-grafik-garis{width:100%}
+.dashboard-canvas{height:300px;max-height:300px;position:relative}
+.dashboard-canvas canvas{width:100%!important;height:300px!important;max-height:300px}
+.dashboard-ringkas{margin:10px 0 0;font-size:.9rem}
+.dashboard-kosong{min-height:140px;display:flex;align-items:center;justify-content:center;color:var(--redup);margin:0}
+.dashboard-bawah{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.dashboard-bawah .panel{margin-bottom:14px}
+.dashboard-aktivitas .gulir{overflow-x:visible}
+.dashboard-aktivitas table{table-layout:fixed}
+.dashboard-aktivitas td:first-child{width:150px}
+@media (max-width:700px){
+    .dashboard-bawah{grid-template-columns:minmax(0,1fr)}
+    .dashboard-canvas,.dashboard-canvas canvas{height:280px!important}
+    .dashboard-aktivitas td:first-child{width:110px}
+}
