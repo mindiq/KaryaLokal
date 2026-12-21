@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Klien;
 use App\Http\Controllers\Controller;
 use App\Models\Pesanan;
 use Illuminate\Http\Request;
+use Illuminate\Database\QueryException;
+use Illuminate\Validation\ValidationException;
 
 class TokoController extends Controller
 {
@@ -65,7 +67,17 @@ class TokoController extends Controller
         }
         unset($data['logo']);
         $klien = $this->klien();
-        $klien->update($data);
+        try {
+            $klien->update($data);
+        } catch (QueryException $exception) {
+            if ($request->hasFile('logo')) {
+                throw ValidationException::withMessages([
+                    'logo' => 'Logo belum dapat disimpan. Silakan coba gambar JPG/PNG yang lebih kecil dari 1 MB.',
+                ]);
+            }
+
+            throw $exception;
+        }
 
         return back()->with('sukses', 'Profil toko disimpan.');
     }
