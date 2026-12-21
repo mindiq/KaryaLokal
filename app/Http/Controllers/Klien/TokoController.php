@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Klien;
 use App\Http\Controllers\Controller;
 use App\Models\Pesanan;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class TokoController extends Controller
 {
@@ -53,19 +54,32 @@ class TokoController extends Controller
             'hari_operasional' => 'nullable|string|max:60',
             'jam_buka' => 'nullable|date_format:H:i',
             'jam_tutup' => 'nullable|date_format:H:i',
-            'logo' => 'nullable|file|max:1024',
+            'logo' => 'nullable|image|mimes:jpg,jpeg,png|extensions:jpg,jpeg,png|max:1024',
         ]);
 
         unset($data['logo']);
         $klien = $this->klien();
         $adaLogo = $request->hasFile('logo');
-        $klien->update($data);
 
-        return back()->with(
-            $adaLogo ? 'gagal' : 'sukses',
-            $adaLogo
-                ? 'Data profil berhasil disimpan. Logo belum dapat diproses pada hosting saat ini.'
-                : 'Profil toko disimpan.'
-        );
+        if ($adaLogo) {
+            $logo = $request->file('logo');
+            $mime = $logo->getMimeType() === 'image/png' ? 'image/png' : 'image/jpeg';
+
+            try {
+                $isiLogo = file_get_contents($logo->getRealPath());
+                if (! is_string($isiLogo) || $isiLogo === '') {
+                    throw new \RuntimeException('Isi foto profil tidak dapat dibaca.');
+                }
+
+                $data['logo_toko'] = 'data:' . $mime . ';base64,' . base64_encode($isiLogo);
+            } catch (\Throwable $exception) {
+                throw ValidationException::withMessages([
+                    'logo' => 'Foto profil tidak dapat diproses. Gunakan JPG atau PNG berukuran maksimal 1 MB.',
+                ]);
+            }
+        }
+
+        $klien->update($data);
+        return back()->with('sukses', 'Profil toko disimpan.');
     }
 }

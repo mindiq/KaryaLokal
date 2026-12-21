@@ -9,8 +9,14 @@
     @endforeach
     <label>Jam buka <input type="time" name="jam_buka" value="{{ old('jam_buka', substr((string) $klien->jam_buka, 0, 5)) }}"></label>
     <label>Jam tutup <input type="time" name="jam_tutup" value="{{ old('jam_tutup', substr((string) $klien->jam_tutup, 0, 5)) }}"></label>
-    <label>Deskripsi usaha <textarea name="deskripsi_usaha" rows="5">{{ old('deskripsi_usaha', $klien->deskripsi_usaha) }}</textarea></label>
-    <label>Logo toko (JPG/PNG, maks. 1 MB) <input type="file" name="logo" accept=".jpg,.jpeg,.png"></label>
+    <label>Deskripsi profil toko <textarea name="deskripsi_usaha" rows="5" maxlength="2000">{{ old('deskripsi_usaha', $klien->deskripsi_usaha) }}</textarea></label>
+    @if ($klien->logo_toko)
+        <div>
+            <strong>Foto profil toko saat ini</strong>
+            <x-foto class="logo" :path="$klien->logo_toko" :alt="'Foto '.$klien->nama_toko" />
+        </div>
+    @endif
+    <label>Foto/Logo profil toko (JPG/PNG, maks. 1 MB) <input type="file" name="logo" accept=".jpg,.jpeg,.png"></label>
     <button class="tombol">Simpan</button>
 </form>
 @endsection

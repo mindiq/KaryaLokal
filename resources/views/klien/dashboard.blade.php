@@ -2,6 +2,8 @@
 @section('judul', 'Dashboard toko')
 @section('isi')
 <h1>{{ $klien->nama_toko }}</h1>
+@if ($klien->logo_toko)<x-foto class="logo" :path="$klien->logo_toko" :alt="'Foto '.$klien->nama_toko" />@endif
+@if ($klien->deskripsi_usaha)<p class="redup">{{ $klien->deskripsi_usaha }}</p>@endif
 <p><x-status :s="$klien->status_akun" /></p>
 @if ($klien->status_akun === 'Menunggu Verifikasi')<p class="pesan">Akun Anda menunggu verifikasi admin. Sambil menunggu, lengkapi profil toko.</p>@endif
 @if ($klien->status_akun === 'Nonaktif')<p class="pesan gagal">Akun nonaktif: {{ $klien->alasan_nonaktif }}</p>@endif
