@@ -10,6 +10,57 @@ use Illuminate\Validation\ValidationException;
 
 class TokoController extends Controller
 {
+    private function kompresLogo(Request $request): ?string
+    {
+        $file = $request->file('logo');
+        if (! $file) {
+            return null;
+        }
+
+        $ukuran = @getimagesize($file->getRealPath());
+        if (! $ukuran || $ukuran[0] < 1 || $ukuran[1] < 1) {
+            throw ValidationException::withMessages([
+                'logo' => 'File logo bukan gambar JPEG atau PNG yang valid.',
+            ]);
+        }
+
+        $sumber = str_starts_with((string) $file->getMimeType(), 'image/png')
+            ? @imagecreatefrompng($file->getRealPath())
+            : @imagecreatefromjpeg($file->getRealPath());
+
+        if (! $sumber) {
+            throw ValidationException::withMessages([
+                'logo' => 'File logo tidak dapat diproses.',
+            ]);
+        }
+
+        $lebar = (int) $ukuran[0];
+        $tinggi = (int) $ukuran[1];
+        $skala = min(1, 512 / max($lebar, $tinggi));
+        $lebarBaru = max(1, (int) round($lebar * $skala));
+        $tinggiBaru = max(1, (int) round($tinggi * $skala));
+
+        $tujuan = imagecreatetruecolor($lebarBaru, $tinggiBaru);
+        $putih = imagecolorallocate($tujuan, 255, 255, 255);
+        imagefill($tujuan, 0, 0, $putih);
+        imagecopyresampled($tujuan, $sumber, 0, 0, 0, 0, $lebarBaru, $tinggiBaru, $lebar, $tinggi);
+
+        ob_start();
+        imagejpeg($tujuan, null, 82);
+        $isi = ob_get_clean();
+
+        imagedestroy($sumber);
+        imagedestroy($tujuan);
+
+        if (! is_string($isi) || $isi === '') {
+            throw ValidationException::withMessages([
+                'logo' => 'Logo tidak dapat dikompres.',
+            ]);
+        }
+
+        return 'data:image/jpeg;base64,'.base64_encode($isi);
+    }
+
     private function klien()
     {
         return auth('klien')->user();
@@ -59,11 +110,7 @@ class TokoController extends Controller
         ]);
 
         if ($file = $request->file('logo')) {
-            $mime = $file->getMimeType();
-            $mime = $mime === 'image/jpeg' ? 'image/jpeg' : 'image/png';
-            $data['logo_toko'] = 'data:'.$mime.';base64,'.base64_encode(
-                file_get_contents($file->getRealPath())
-            );
+            $data['logo_toko'] = $this->kompresLogo($request);
         }
         unset($data['logo']);
         $klien = $this->klien();
