@@ -25,7 +25,7 @@ class Pembeli extends Authenticatable
     public function fotoUrl(): ?string
     {
         $fotoPembeli = trim((string) ($this->foto_pembeli ?? ''));
-        if ($fotoPembeli !== '') {
+        if (preg_match('/^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+\/]+=*$/', $fotoPembeli) === 1) {
             return $fotoPembeli;
         }
 
@@ -58,6 +58,16 @@ class Pembeli extends Authenticatable
 
     public function alamatUtama(): ?array
     {
+        $alamatDatabase = [
+            'alamat' => trim((string) ($this->alamat ?? '')),
+            'kota_kecamatan' => trim((string) ($this->kota_kecamatan ?? '')),
+            'kode_pos' => trim((string) ($this->kode_pos ?? '')),
+        ];
+
+        if (collect($alamatDatabase)->contains(fn ($value) => $value !== '')) {
+            return $alamatDatabase;
+        }
+
         $id = (int) $this->id_pembeli;
         $path = "profil/$id.json";
 
@@ -84,13 +94,15 @@ class Pembeli extends Authenticatable
 
     public function simpanAlamatUtama(array $d): void
     {
-        $id = (int) $this->id_pembeli;
         $data = [
             'alamat' => (string) ($d['alamat'] ?? ''),
             'kota_kecamatan' => (string) ($d['kota_kecamatan'] ?? ''),
             'kode_pos' => (string) ($d['kode_pos'] ?? ''),
         ];
 
+        $this->update($data);
+
+        $id = (int) $this->id_pembeli;
         $tersimpan = Storage::disk('local')->put(
             "profil/$id.json",
             json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)

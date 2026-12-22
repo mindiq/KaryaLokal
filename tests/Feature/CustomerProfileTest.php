@@ -22,6 +22,9 @@ class CustomerProfileTest extends TestCase
             $table->string('password');
             $table->string('no_hp');
             $table->text('foto_pembeli')->nullable();
+            $table->string('alamat', 300)->nullable();
+            $table->string('kota_kecamatan', 120)->nullable();
+            $table->string('kode_pos', 5)->nullable();
             $table->timestamps();
         });
 

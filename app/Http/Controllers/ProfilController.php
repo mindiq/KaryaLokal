@@ -72,6 +72,11 @@ class ProfilController extends Controller
             $id = (int) $pembeli->id_pembeli;
             try {
                 Storage::disk('local')->delete("profil/$id.json");
+                $pembeli->update([
+                    'alamat' => null,
+                    'kota_kecamatan' => null,
+                    'kode_pos' => null,
+                ]);
             } catch (\Throwable) {
                 throw ValidationException::withMessages([
                     'alamat' => 'Alamat utama tidak dapat dihapus. Silakan coba kembali.',
