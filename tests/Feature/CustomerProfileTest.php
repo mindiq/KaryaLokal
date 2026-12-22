@@ -6,7 +6,6 @@ use App\Models\Pembeli;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class CustomerProfileTest extends TestCase
@@ -91,8 +90,6 @@ class CustomerProfileTest extends TestCase
 
     public function test_customer_can_save_primary_address(): void
     {
-        Storage::fake('local');
-
         $pembeli = Pembeli::create([
             'nama_pembeli' => 'Pembeli Alamat',
             'email' => 'alamat@example.test',
@@ -111,8 +108,6 @@ class CustomerProfileTest extends TestCase
             ])
             ->assertRedirect();
 
-        $path = 'profil/'.$pembeli->id_pembeli.'.json';
-        Storage::disk('local')->assertExists($path);
         $this->assertSame(
             ['alamat' => 'Jl. Melati No. 10', 'kota_kecamatan' => 'Bandung', 'kode_pos' => '40111'],
             $pembeli->alamatUtama(),

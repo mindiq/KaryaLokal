@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 class Pembeli extends Authenticatable
 {
@@ -67,29 +66,7 @@ class Pembeli extends Authenticatable
         if (collect($alamatDatabase)->contains(fn ($value) => $value !== '')) {
             return $alamatDatabase;
         }
-
-        $id = (int) $this->id_pembeli;
-        $path = "profil/$id.json";
-
-        if (! Storage::disk('local')->exists($path)) {
-            return null;
-        }
-
-        try {
-            $data = json_decode((string) Storage::disk('local')->get($path), true, 512, JSON_THROW_ON_ERROR);
-        } catch (\Throwable) {
-            return null;
-        }
-
-        if (! is_array($data)) {
-            return null;
-        }
-
-        return [
-            'alamat' => isset($data['alamat']) ? (string) $data['alamat'] : '',
-            'kota_kecamatan' => isset($data['kota_kecamatan']) ? (string) $data['kota_kecamatan'] : '',
-            'kode_pos' => isset($data['kode_pos']) ? (string) $data['kode_pos'] : '',
-        ];
+        return null;
     }
 
     public function simpanAlamatUtama(array $d): void
@@ -101,15 +78,5 @@ class Pembeli extends Authenticatable
         ];
 
         $this->update($data);
-
-        $id = (int) $this->id_pembeli;
-        $tersimpan = Storage::disk('local')->put(
-            "profil/$id.json",
-            json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
-        );
-
-        if (! $tersimpan) {
-            throw new \RuntimeException('Alamat utama tidak dapat disimpan.');
-        }
     }
 }

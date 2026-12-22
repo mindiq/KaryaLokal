@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Rule;
 use Illuminate\Database\QueryException;
@@ -69,9 +68,7 @@ class ProfilController extends Controller
         ]);
 
         if ($alamatDiisi->every(fn ($value) => $value === '')) {
-            $id = (int) $pembeli->id_pembeli;
             try {
-                Storage::disk('local')->delete("profil/$id.json");
                 $pembeli->update([
                     'alamat' => null,
                     'kota_kecamatan' => null,
