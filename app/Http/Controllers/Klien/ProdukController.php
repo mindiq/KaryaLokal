@@ -219,10 +219,13 @@ class ProdukController extends Controller
 
                 // Simpan foto baru.
                 foreach ($unggahan as $file) {
-                    $target->fotos()->create([
+                    ++$urutan;
+                    DB::table('produk_foto')->insert([
+                        'produk_id' => $target->id_produk,
                         'file_foto' => $this->dataFoto($file),
-                        'urutan' => ++$urutan,
+                        'urutan' => $urutan,
                         'is_utama' => 0,
+                        'created_at' => now(),
                     ]);
                 }
 
