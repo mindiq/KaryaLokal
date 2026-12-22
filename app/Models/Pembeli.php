@@ -91,9 +91,13 @@ class Pembeli extends Authenticatable
             'kode_pos' => (string) ($d['kode_pos'] ?? ''),
         ];
 
-        Storage::disk('local')->put(
+        $tersimpan = Storage::disk('local')->put(
             "profil/$id.json",
             json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
         );
+
+        if (! $tersimpan) {
+            throw new \RuntimeException('Alamat utama tidak dapat disimpan.');
+        }
     }
 }

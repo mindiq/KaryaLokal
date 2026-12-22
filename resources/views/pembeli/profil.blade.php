@@ -7,11 +7,9 @@
     @method('put')
 
     <div class="profil-pembeli-foto">
-        @if ($pembeli->fotoUrl())
-            <img class="profil-pembeli-avatar" src="{{ $pembeli->fotoUrl() }}" alt="Foto profil {{ $pembeli->nama_pembeli }}">
-        @else
-            <span class="profil-pembeli-avatar profil-pembeli-inisial" role="img" aria-label="Inisial {{ $pembeli->nama_pembeli }}">{{ $pembeli->inisial() }}</span>
-        @endif
+        <img class="profil-pembeli-avatar"
+            src="{{ $pembeli->fotoUrl() ?? asset('images/avatar-default.svg') }}"
+            alt="Foto profil {{ $pembeli->nama_pembeli }}">
     </div>
 
     <label>Nama pengguna (username)

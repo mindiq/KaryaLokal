@@ -6,6 +6,7 @@ use App\Models\Pembeli;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class CustomerProfileTest extends TestCase
@@ -54,7 +55,9 @@ class CustomerProfileTest extends TestCase
             ->get(route('profil'))
             ->assertOk()
             ->assertSee('Nama pengguna')
-            ->assertSee('Email');
+            ->assertSee('Email')
+            ->assertSee('/images/avatar-default.svg', false)
+            ->assertDontSee('profil-pembeli-inisial', false);
 
         $response = $this->actingAs($pembeli, 'pembeli')->put(route('profil.simpan'), [
             'nama_pembeli' => 'Pembeli Baru',
@@ -81,6 +84,36 @@ class CustomerProfileTest extends TestCase
             ->assertRedirect();
 
         $this->assertNull($pembeli->fresh()->foto_pembeli);
+    }
+
+    public function test_customer_can_save_primary_address(): void
+    {
+        Storage::fake('local');
+
+        $pembeli = Pembeli::create([
+            'nama_pembeli' => 'Pembeli Alamat',
+            'email' => 'alamat@example.test',
+            'password' => 'password123',
+            'no_hp' => '081111111111',
+        ]);
+
+        $this->actingAs($pembeli, 'pembeli')
+            ->put(route('profil.simpan'), [
+                'nama_pembeli' => 'Pembeli Alamat',
+                'email' => 'alamat@example.test',
+                'no_hp' => '081111111111',
+                'alamat' => 'Jl. Melati No. 10',
+                'kota_kecamatan' => 'Bandung',
+                'kode_pos' => '40111',
+            ])
+            ->assertRedirect();
+
+        $path = 'profil/'.$pembeli->id_pembeli.'.json';
+        Storage::disk('local')->assertExists($path);
+        $this->assertSame(
+            ['alamat' => 'Jl. Melati No. 10', 'kota_kecamatan' => 'Bandung', 'kode_pos' => '40111'],
+            $pembeli->alamatUtama(),
+        );
     }
 
     public function test_customer_cannot_use_another_customers_email(): void

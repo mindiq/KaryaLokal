@@ -49,11 +49,17 @@ class ProfilController extends Controller
         ]);
 
         $pembeli = auth('pembeli')->user();
-        $pembeli->update([
-            'nama_pembeli' => $data['nama_pembeli'],
-            'email' => $data['email'],
-            'no_hp' => $data['no_hp'],
-        ]);
+        try {
+            $pembeli->update([
+                'nama_pembeli' => $data['nama_pembeli'],
+                'email' => $data['email'],
+                'no_hp' => $data['no_hp'],
+            ]);
+        } catch (QueryException $exception) {
+            throw ValidationException::withMessages([
+                'nama_pembeli' => 'Profil tidak dapat disimpan. Silakan coba kembali.',
+            ]);
+        }
 
         $alamatDiisi = collect([
             trim((string) ($data['alamat'] ?? '')),
@@ -65,11 +71,17 @@ class ProfilController extends Controller
             $id = (int) $pembeli->id_pembeli;
             Storage::disk('local')->delete("profil/$id.json");
         } else {
-            $pembeli->simpanAlamatUtama([
-                'alamat' => trim((string) ($data['alamat'] ?? '')),
-                'kota_kecamatan' => trim((string) ($data['kota_kecamatan'] ?? '')),
-                'kode_pos' => trim((string) ($data['kode_pos'] ?? '')),
-            ]);
+            try {
+                $pembeli->simpanAlamatUtama([
+                    'alamat' => trim((string) ($data['alamat'] ?? '')),
+                    'kota_kecamatan' => trim((string) ($data['kota_kecamatan'] ?? '')),
+                    'kode_pos' => trim((string) ($data['kode_pos'] ?? '')),
+                ]);
+            } catch (\Throwable) {
+                throw ValidationException::withMessages([
+                    'alamat' => 'Alamat utama tidak dapat disimpan. Silakan coba kembali.',
+                ]);
+            }
         }
 
         if ($request->boolean('hapus_foto') || $request->hasFile('foto')) {

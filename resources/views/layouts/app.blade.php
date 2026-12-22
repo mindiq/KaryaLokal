@@ -38,11 +38,9 @@
                     <a href="{{ route('keranjang') }}">Keranjang ({{ auth('pembeli')->user()->keranjang()->count() }})</a>
                     <a href="{{ route('pesanan') }}">Pesanan saya</a>
                     <a href="{{ route('profil') }}" class="profil-summary-link" aria-label="Buka profil pembeli">
-                        @if (auth('pembeli')->user()->fotoUrl())
-                            <img class="profil-summary-foto" src="{{ auth('pembeli')->user()->fotoUrl() }}" alt="">
-                        @else
-                            <span class="profil-summary-inisial">{{ auth('pembeli')->user()->inisial() }}</span>
-                        @endif
+                        <img class="profil-summary-foto"
+                            src="{{ auth('pembeli')->user()->fotoUrl() ?? asset('images/avatar-default.svg') }}"
+                            alt="Foto profil pembeli">
                         <span>Profil</span>
                     </a>
                     <details class="profil" id="menu-profil-pembeli">
