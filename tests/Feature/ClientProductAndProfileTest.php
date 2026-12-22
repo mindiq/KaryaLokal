@@ -78,11 +78,22 @@ class ClientProductAndProfileTest extends TestCase
             $table->boolean('dipilih')->default(false);
             $table->timestamps();
         });
+
+        Schema::create('ulasan', function (Blueprint $table): void {
+            $table->id('id_ulasan');
+            $table->unsignedBigInteger('product_id');
+            $table->unsignedBigInteger('pembeli_id')->nullable();
+            $table->string('nama_pembeli');
+            $table->unsignedTinyInteger('rating');
+            $table->text('komentar')->nullable();
+            $table->timestamps();
+        });
     }
 
     protected function tearDown(): void
     {
         Schema::dropIfExists('keranjang');
+        Schema::dropIfExists('ulasan');
         Schema::dropIfExists('produk_foto');
         Schema::dropIfExists('produk');
         Schema::dropIfExists('kategori');
@@ -119,6 +130,41 @@ class ClientProductAndProfileTest extends TestCase
         ]);
 
         $this->assertSame('Aktif', $produk->fresh()->status_produk);
+    }
+
+    public function test_product_detail_shows_all_photos_in_a_carousel(): void
+    {
+        $klien = $this->buatKlien();
+        $kategori = Kategori::create(['nama_kategori' => 'Hampers']);
+        $produk = Produk::create([
+            'client_id' => $klien->id_client,
+            'category_id' => $kategori->id_kategori,
+            'nama_produk' => 'Hampers Mawar',
+            'deskripsi' => 'Hampers bunga untuk hadiah.',
+            'stok' => 3,
+            'status_produk' => 'Aktif',
+            'harga' => 125000,
+            'foto' => 'data:image/jpeg;base64,Zm90bzE=',
+        ]);
+
+        $produk->fotos()->create([
+            'file_foto' => 'data:image/jpeg;base64,Zm90bzE=',
+            'urutan' => 0,
+            'is_utama' => 1,
+        ]);
+        $produk->fotos()->create([
+            'file_foto' => 'data:image/png;base64,Zm90bzI=',
+            'urutan' => 1,
+            'is_utama' => 0,
+        ]);
+
+        $this->get(route('produk.detail', $produk))
+            ->assertOk()
+            ->assertSee('produk-carousel', false)
+            ->assertSee('produk-carousel-sebelumnya', false)
+            ->assertSee('produk-carousel-berikutnya', false)
+            ->assertSee('Foto 1 Hampers Mawar', false)
+            ->assertSee('Foto 2 Hampers Mawar', false);
     }
 
     public function test_store_profile_with_logo_updates_client_columns(): void
