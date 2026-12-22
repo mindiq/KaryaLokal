@@ -23,13 +23,8 @@ class Produk extends Model
 
     public function galeriFotos()
     {
-        $fotoUtama = trim((string) $this->foto);
-        $fotoRelasi = $this->fotos
+        return $this->fotos
             ->pluck('file_foto')
-            ->filter(fn ($foto) => is_string($foto) && trim($foto) !== '');
-
-        return collect([$fotoUtama])
-            ->concat($fotoRelasi)
             ->filter(fn ($foto) => is_string($foto) && trim($foto) !== '')
             ->unique()
             ->values();

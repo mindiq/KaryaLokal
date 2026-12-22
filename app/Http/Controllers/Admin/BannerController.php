@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Banner;
 use App\Models\LogAktivitas;
 use Illuminate\Http\Request;
+use App\Support\Unggah;
 
 class BannerController extends Controller
 {
@@ -26,6 +27,7 @@ class BannerController extends Controller
 
     public function destroy(Banner $banner)
     {
+        Unggah::hapus($banner->gambar);
         $banner->delete();
         LogAktivitas::catat('banner.hapus', 'banner', $banner->id_banner, 'Banner dihapus');
 
@@ -44,13 +46,15 @@ class BannerController extends Controller
         ]);
 
         if ($file = $request->file('gambar')) {
-            $nama = $file->hashName();
-            $file->move(public_path('uploads/banner'), $nama);
-            $data['gambar'] = "/uploads/banner/$nama";
+            $gambarLama = $banner->gambar;
+            $data['gambar'] = Unggah::simpan($file, 'banner');
         } else {
             unset($data['gambar']);
         }
         $banner->fill($data + ['admin_id' => auth('admin')->id()])->save();
+        if (isset($gambarLama) && $gambarLama) {
+            Unggah::hapus($gambarLama);
+        }
         LogAktivitas::catat('banner.simpan', 'banner', $banner->id_banner, "Banner disimpan ({$banner->status})");
 
         return back()->with('sukses', 'Banner disimpan.');

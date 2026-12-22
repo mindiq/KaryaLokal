@@ -28,5 +28,8 @@ Homestead.json
 .env.production
 .phpactor.json
 auth.json
+/storage/app/private/profil/
+/public/uploads/profil/*
+!/public/uploads/profil/.gitkeep
 
 /bootstrap/cache/*.php

@@ -25,6 +25,16 @@
     @endif
     <label>{{ $produk->exists ? 'Tambah foto' : 'Foto (foto pertama jadi utama)' }} — maks. 5, JPG/PNG
         <input type="file" name="foto[]" accept=".jpg,.jpeg,.png" multiple @required(! $produk->exists)></label>
+    @foreach ($errors->get('foto') as $pesan)
+        <p class="pesan gagal" role="alert">{{ $pesan }}</p>
+    @endforeach
+    @foreach ($errors->messages() as $kunci => $pesanPerBerkas)
+        @if (str_starts_with($kunci, 'foto.'))
+            @foreach ($pesanPerBerkas as $pesan)
+                <p class="pesan gagal" role="alert">{{ $pesan }}</p>
+            @endforeach
+        @endif
+    @endforeach
     <button class="tombol">Simpan</button>
 </form>
 @endsection

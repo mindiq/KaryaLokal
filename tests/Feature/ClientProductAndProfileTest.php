@@ -124,6 +124,9 @@ class ClientProductAndProfileTest extends TestCase
 
         $this->assertDatabaseCount('produk_foto', 3);
         $this->assertCount(3, $produk->fotos);
+        foreach ($produk->fotos as $foto) {
+            $this->assertTrue(is_file(public_path(ltrim($foto->file_foto, '/'))));
+        }
     }
 
     public function test_edit_saves_multiple_additional_photos(): void

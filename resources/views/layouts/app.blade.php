@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('judul', 'Hadiah dari UMKM lokal') · KaryaLokal</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <script src="{{ asset('js/kompres.js') }}" defer></script>
 </head>
 <body>
 @php($area = request()->is('admin', 'admin/*') ? 'admin' : (request()->is('klien', 'klien/*') ? 'klien' : 'pembeli'))

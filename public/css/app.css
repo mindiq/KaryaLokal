@@ -98,4 +98,9 @@ fieldset{border:1px solid var(--garis);border-radius:8px;margin-bottom:12px}
 .pilihan-alamat legend{padding:0 6px;font-weight:700}
 .pilihan-alamat-item{align-items:flex-start}
 .pilihan-alamat-item span{line-height:1.35}
+.unggah-pratinjau{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-4px 0 12px}
+.unggah-pratinjau strong{width:100%;font-size:.9rem;color:var(--daun)}
+.unggah-pratinjau-item{display:flex;align-items:center;gap:6px;max-width:160px;padding:4px 6px;border:1px solid var(--garis);border-radius:8px;background:#fff;font-size:.75rem}
+.unggah-pratinjau-item img{width:36px;height:36px;border-radius:6px;object-fit:cover}
+.unggah-pratinjau-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lencana{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#dcefe1;color:var(--daun);font-size:.75rem}

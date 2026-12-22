@@ -23,20 +23,8 @@ class Pembeli extends Authenticatable
 
     public function fotoUrl(): ?string
     {
-        $fotoPembeli = trim((string) ($this->foto_pembeli ?? ''));
-        if (preg_match('/^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+\/]+=*$/', $fotoPembeli) === 1) {
-            return $fotoPembeli;
-        }
-
-        $id = (int) $this->id_pembeli;
-        foreach (['jpg', 'png'] as $ext) {
-            $path = public_path("uploads/profil/$id.$ext");
-            if (is_file($path)) {
-                return asset("uploads/profil/$id.$ext").'?v='.filemtime($path);
-            }
-        }
-
-        return null;
+        $fotoProfil = trim((string) ($this->foto_profil ?? ''));
+        return $fotoProfil !== '' ? $fotoProfil : null;
     }
 
     public function inisial(): string

@@ -8,6 +8,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use App\Support\Unggah;
 
 class ProfilController extends Controller
 {
@@ -114,16 +115,12 @@ class ProfilController extends Controller
 
         if ($request->boolean('hapus_foto') || $request->hasFile('foto')) {
             $fotoProfil = null;
+            $fotoLama = $pembeli->foto_profil;
 
             if (! $request->boolean('hapus_foto') && $request->hasFile('foto')) {
                 try {
                     $foto = $request->file('foto');
-                    $isiFoto = file_get_contents($foto->getRealPath());
-                    if (! is_string($isiFoto) || $isiFoto === '') {
-                        throw new \RuntimeException('Isi foto profil tidak dapat dibaca.');
-                    }
-                    $mime = $foto->getMimeType() === 'image/png' ? 'image/png' : 'image/jpeg';
-                    $fotoProfil = 'data:' . $mime . ';base64,' . base64_encode($isiFoto);
+                    $fotoProfil = Unggah::simpan($foto, 'profil');
                 } catch (\Throwable) {
                     throw ValidationException::withMessages([
                         'foto' => 'Foto profil tidak dapat diproses. Gunakan JPG atau PNG berukuran maksimal 2 MB.',
@@ -131,29 +128,9 @@ class ProfilController extends Controller
                 }
             }
 
-            try {
-                $pembeli->update(['foto_pembeli' => $fotoProfil]);
-            } catch (QueryException $exception) {
-                try {
-                    if (DB::getDriverName() === 'mysql' && ! Schema::hasColumn('pembeli', 'foto_pembeli')) {
-                        DB::statement('ALTER TABLE pembeli ADD COLUMN foto_pembeli MEDIUMTEXT NULL');
-                    }
-
-                    $pembeli->update(['foto_pembeli' => $fotoProfil]);
-                } catch (\Throwable) {
-                    throw ValidationException::withMessages([
-                        'foto' => 'Foto profil tidak dapat disimpan.',
-                    ]);
-                }
-            }
-
-            $id = (int) $pembeli->id_pembeli;
-            $direktori = public_path('uploads/profil');
-            foreach (['jpg', 'png'] as $ext) {
-                $fileLama = $direktori.DIRECTORY_SEPARATOR.$id.'.'.$ext;
-                if (is_file($fileLama)) {
-                    @unlink($fileLama);
-                }
+            $pembeli->update(['foto_profil' => $fotoProfil]);
+            if ($fotoLama && $fotoLama !== $fotoProfil) {
+                Unggah::hapus($fotoLama);
             }
         }
 

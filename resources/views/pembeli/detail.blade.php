@@ -13,11 +13,24 @@
         @if ($pesanan->catatan_hadiah)<p><em>“{{ $pesanan->catatan_hadiah }}”</em></p>@endif
     </section>
     <section class="panel">
+        @if ($bayar->status_bayar === 'Terverifikasi')
+            <div class="pesan sukses">
+                <strong>Pembayaran berhasil</strong>
+                <p>Jenis pembayaran: {{ $bayar->jenis_pembayaran ?? $bayar->metode_bayar }}</p>
+                <p>Waktu pembayaran: {{ $bayar->waktu_bayar?->format('d-m-Y H:i') ?? 'Tidak tercatat' }}</p>
+                @if ($pesanan->status_pesanan === 'Diproses')
+                    <p>Penjual sedang menyiapkan pesanan Anda.</p>
+                @endif
+            </div>
+        @endif
         @if ($bayar->metode_bayar === 'Midtrans' && $bayar->status_bayar === 'Belum Dibayar')
             <h2>Pembayaran: Midtrans</h2>
             <p>Bayar dengan QRIS, Virtual Account bank, atau e-wallet.</p>
             @if ($pesanan->batas_bayar)<p class="redup">Bayar sebelum {{ $pesanan->batas_bayar->format('d-m-Y H:i') }} WIB</p>@endif
             <button type="button" class="tombol" id="bayar-midtrans">Bayar sekarang</button>
+            <button type="button" class="tombol garis" id="cek-midtrans">Periksa status pembayaran</button>
+            <p class="redup">Jangan bayar lebih dari sekali untuk pesanan yang sama.</p>
+            <div class="pesan" id="status-midtrans" role="status" aria-live="polite" hidden></div>
         @elseif (in_array($bayar->status_bayar, ['Belum Dibayar', 'Bukti Ditolak']))
             <h2>Pembayaran: {{ $bayar->metode_bayar }}</h2>
             @if ($bayar->alasan_tolak)<p class="pesan gagal">Bukti ditolak: {{ $bayar->alasan_tolak }}</p>@endif
@@ -35,7 +48,6 @@
         @elseif ($bayar->status_bayar === 'Menunggu Verifikasi')
             <p>Bukti Anda sedang diperiksa admin.</p>
         @elseif ($pesanan->status_pesanan === 'Diproses')
-            <p>Pembayaran sah. Penjual sedang menyiapkan pesanan Anda.</p>
             <form method="post" action="{{ route('pesanan.diterima', $pesanan) }}">@csrf<button class="tombol">Pesanan sudah diterima</button></form>
         @elseif ($pesanan->ulasan)
             <h2>Ulasan Anda</h2>
@@ -56,17 +68,103 @@
 <script src="{{ config('midtrans.production') ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' }}"
         data-client-key="{{ config('midtrans.client_key') }}"></script>
 <script>
-document.getElementById('bayar-midtrans').addEventListener('click', async () => {
-    const h = {'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json'};
-    const r = await fetch('{{ route('pesanan.midtrans', $pesanan) }}', {method: 'POST', headers: h});
-    if (!r.ok) { alert('Gagal menghubungi Midtrans. Coba lagi.'); return; }
-    const {token} = await r.json();
-    const selesai = async () => {
-        await fetch('{{ route('pesanan.midtrans.cek', $pesanan) }}', {method: 'POST', headers: h});
-        location.reload();
-    };
-    window.snap.pay(token, {onSuccess: selesai, onPending: selesai, onClose: selesai});
+const h = {'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json'};
+const cekUrl = '{{ route('pesanan.midtrans.cek', $pesanan) }}';
+const statusBox = document.getElementById('status-midtrans');
+let pengecekanBerjalan = false;
+
+async function cekMidtrans() {
+    if (pengecekanBerjalan) return false;
+    pengecekanBerjalan = true;
+
+    try {
+        const r = await fetch(cekUrl, {method: 'POST', headers: h});
+        const data = await r.json();
+        statusBox.hidden = false;
+        statusBox.textContent = [
+            data.pesan || 'Status pembayaran berhasil diperiksa.',
+            data.midtrans_status ? `Status Midtrans: ${data.midtrans_status}` : ''
+        ].filter(Boolean).join(' · ');
+
+        if (data.status === 'Terverifikasi') {
+            location.reload();
+            return true;
+        }
+
+        return false;
+    } catch (e) {
+        statusBox.hidden = false;
+        statusBox.textContent = 'Gagal memeriksa status pembayaran. Coba lagi.';
+        return false;
+    } finally {
+        pengecekanBerjalan = false;
+    }
+}
+
+document.getElementById('cek-midtrans').addEventListener('click', async () => {
+    const tombolCek = document.getElementById('cek-midtrans');
+    tombolCek.disabled = true;
+    try {
+        await cekMidtrans();
+    } finally {
+        tombolCek.disabled = false;
+    }
 });
+
+document.getElementById('bayar-midtrans').addEventListener('click', async () => {
+    const tombol = document.getElementById('bayar-midtrans');
+    tombol.disabled = true;
+    tombol.textContent = 'Memuat pembayaran...';
+
+    try {
+        const r = await fetch('{{ route('pesanan.midtrans', $pesanan) }}', {method: 'POST', headers: h});
+        const hasil = await r.json();
+
+        if (hasil.lunas) {
+            location.reload();
+            return;
+        }
+        if (!r.ok || !hasil.token) {
+            statusBox.hidden = false;
+            statusBox.textContent = hasil.pesan || 'Gagal menghubungi Midtrans. Coba lagi.';
+            tombol.disabled = false;
+            tombol.textContent = 'Bayar sekarang';
+            return;
+        }
+
+        tombol.textContent = 'Pembayaran dibuka';
+        window.snap.pay(hasil.token, {
+            onSuccess: () => cekMidtrans(),
+            onPending: () => cekMidtrans(),
+            onError: () => cekMidtrans(),
+            onClose: () => {
+                tombol.disabled = false;
+                tombol.textContent = 'Bayar sekarang';
+                cekMidtrans();
+            }
+        });
+    } catch (e) {
+        statusBox.hidden = false;
+        statusBox.textContent = 'Gagal menghubungi Midtrans. Coba lagi.';
+        tombol.disabled = false;
+        tombol.textContent = 'Bayar sekarang';
+    }
+});
+
+const url = new URL(window.location.href);
+if (url.searchParams.get('bayar') === '1') {
+    url.searchParams.delete('bayar');
+    history.replaceState({}, '', url);
+    document.getElementById('bayar-midtrans').click();
+}
+
+let percobaan = 0;
+const polling = setInterval(async () => {
+    percobaan++;
+    if (await cekMidtrans() || percobaan >= 24) {
+        clearInterval(polling);
+    }
+}, 5000);
 </script>
 @endif
 @endpush

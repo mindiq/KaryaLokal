@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use App\Support\Unggah;
 
 class TokoController extends Controller
 {
@@ -65,16 +66,10 @@ class TokoController extends Controller
 
         if ($adaLogo) {
             $logo = $request->file('logo');
-            $mime = $logo->getMimeType() === 'image/png' ? 'image/png' : 'image/jpeg';
-
             try {
-                $isiLogo = file_get_contents($logo->getRealPath());
-                if (! is_string($isiLogo) || $isiLogo === '') {
-                    throw new \RuntimeException('Isi foto profil tidak dapat dibaca.');
-                }
-
-                $data['logo_toko'] = 'data:' . $mime . ';base64,' . base64_encode($isiLogo);
-            } catch (\Throwable $exception) {
+                $logoUrl = Unggah::simpan($logo, 'logo');
+                $data['logo_toko'] = $logoUrl;
+            } catch (\Throwable) {
                 throw ValidationException::withMessages([
                     'logo' => 'Foto profil tidak dapat diproses. Gunakan JPG atau PNG berukuran maksimal 1 MB.',
                 ]);
@@ -82,7 +77,11 @@ class TokoController extends Controller
         }
 
         try {
+            $logoLama = $klien->logo_toko;
             $klien->update($data);
+            if ($adaLogo && $logoLama) {
+                Unggah::hapus($logoLama);
+            }
         } catch (QueryException $exception) {
             if (! $adaLogo) {
                 throw $exception;

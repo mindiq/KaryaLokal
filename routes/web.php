@@ -95,7 +95,7 @@ Route::middleware('auth:pembeli')->group(function () {
     Route::post('/pesanan/{pesanan}/midtrans/cek', [MidtransController::class, 'cek'])->name('pesanan.midtrans.cek');
 });
 
-Route::post('/midtrans/notifikasi', [MidtransController::class, 'notifikasi']);
+Route::post('/midtrans/notifikasi', [MidtransController::class, 'notifikasi'])->name('midtrans.notifikasi');
 
 // ---------- Klien / penjual ----------
 Route::middleware('auth:klien')->prefix('klien')->name('klien.')->group(function () {

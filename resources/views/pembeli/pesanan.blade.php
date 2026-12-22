@@ -12,7 +12,12 @@
             <td><a href="{{ route('pesanan.detail', $o) }}">{{ $o->kode_pesanan }}</a></td>
             <td>{{ $o->nama_produk }} × {{ $o->jumlah }}</td>
             <td><x-rupiah :n="$o->total_harga" /></td>
-            <td><x-status :s="$o->pembayaran->status_bayar" /></td>
+            <td>
+                <x-status :s="$o->pembayaran->status_bayar" />
+                @if ($o->pembayaran->metode_bayar === 'Midtrans')
+                    <div class="redup">Pembayaran: Midtrans</div>
+                @endif
+            </td>
             <td><x-status :s="$o->status_pesanan" /></td>
         </tr>
     @endforeach

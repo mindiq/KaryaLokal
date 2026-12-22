@@ -1,7 +1,20 @@
 @extends('layouts.app')
 @section('judul', $produk->nama_produk)
 @section('isi')
-@php($galeriProduk = $produk->galeriFotos())
+@php
+    $galeriProduk = $produk->fotos
+        ->pluck('file_foto')
+        ->filter(function ($path) {
+            if (str_starts_with((string) $path, 'http://')
+                || str_starts_with((string) $path, 'https://')
+                || str_starts_with((string) $path, 'data:image/')) {
+                return true;
+            }
+            return is_string($path) && is_file(public_path(ltrim($path, '/')));
+        })
+        ->unique()
+        ->values();
+@endphp
 <article class="dua">
     <div>
         <div class="produk-carousel" id="produk-carousel" aria-label="Galeri foto {{ $produk->nama_produk }}">

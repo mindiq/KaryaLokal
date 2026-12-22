@@ -28,5 +28,14 @@ return [
     'string' => ':attribute harus berupa teks.',
     'unique' => ':attribute sudah dipakai.',
     'uploaded' => ':attribute gagal diunggah (periksa ukuran berkas).',
-    'attributes' => ['foto.*' => 'foto', 'no_hp' => 'nomor HP'],
+    'attributes' => [
+        'foto.*' => 'foto',
+        'foto' => 'foto',
+        'no_hp' => 'nomor HP',
+        'nama_pembeli' => 'nama pembeli',
+        'alamat' => 'alamat',
+        'kota_kecamatan' => 'kota/kecamatan',
+        'kode_pos' => 'kode pos',
+        'hapus_foto' => 'hapus foto',
+    ],
 ];

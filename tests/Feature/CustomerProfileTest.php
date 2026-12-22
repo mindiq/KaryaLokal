@@ -20,7 +20,7 @@ class CustomerProfileTest extends TestCase
             $table->string('email')->unique();
             $table->string('password');
             $table->string('no_hp');
-            $table->text('foto_pembeli')->nullable();
+            $table->text('foto_profil')->nullable();
             $table->string('alamat', 300)->nullable();
             $table->string('kota_kecamatan', 120)->nullable();
             $table->string('kode_pos', 5)->nullable();
@@ -73,7 +73,7 @@ class CustomerProfileTest extends TestCase
         $this->assertSame('Pembeli Baru', $pembeli->nama_pembeli);
         $this->assertSame('baru@example.test', $pembeli->email);
         $this->assertSame('082222222222', $pembeli->no_hp);
-        $this->assertStringStartsWith('data:image/jpeg;base64,', (string) $pembeli->foto_pembeli);
+        $this->assertStringStartsWith('/uploads/profil/', (string) $pembeli->foto_profil);
         $this->assertNotNull($pembeli->fotoUrl());
 
         $this->actingAs($pembeli, 'pembeli')
@@ -85,7 +85,7 @@ class CustomerProfileTest extends TestCase
             ])
             ->assertRedirect();
 
-        $this->assertNull($pembeli->fresh()->foto_pembeli);
+        $this->assertNull($pembeli->fresh()->foto_profil);
     }
 
     public function test_customer_can_save_primary_address(): void

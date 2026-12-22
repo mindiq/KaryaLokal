@@ -5,11 +5,17 @@ namespace App\Http\Controllers;
 use App\Models\Pesanan;
 use App\Models\Produk;
 use App\Models\Ulasan;
+use App\Services\MidtransService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class PesananController extends Controller
 {
+    public function __construct(private MidtransService $midtrans) {}
+
     private function dipilih()
     {
         return auth('pembeli')->user()
@@ -40,9 +46,47 @@ class PesananController extends Controller
                 ->with('gagal', 'Pilih produk yang masih tersedia.');
         }
 
+        $pembeli = auth('pembeli')->user();
+        $alamatUtama = $pembeli->alamatUtama();
+
+        $alamatSebelumnya = Pesanan::where('pembeli_id', $pembeli->id_pembeli)
+            ->select([
+                'nama_penerima',
+                'no_hp_penerima',
+                'alamat',
+                'kota_kecamatan',
+                'kode_pos',
+            ])
+            ->selectRaw('MAX(tgl_pesanan) as tgl_terakhir')
+            ->groupBy([
+                'nama_penerima',
+                'no_hp_penerima',
+                'alamat',
+                'kota_kecamatan',
+                'kode_pos',
+            ])
+            ->orderByRaw('MAX(tgl_pesanan) desc')
+            ->limit(8)
+            ->get()
+            ->filter(function ($alamat) use ($alamatUtama, $pembeli) {
+                if (! $alamatUtama) {
+                    return true;
+                }
+
+                return $alamat->nama_penerima !== $pembeli->nama_pembeli
+                    || $alamat->no_hp_penerima !== $pembeli->no_hp
+                    || $alamat->alamat !== $alamatUtama['alamat']
+                    || $alamat->kota_kecamatan !== $alamatUtama['kota_kecamatan']
+                    || $alamat->kode_pos !== $alamatUtama['kode_pos'];
+            })
+            ->take(4)
+            ->values();
+
         return view('pembeli.checkout', [
             'items' => $items,
-            'pembeli' => auth('pembeli')->user(),
+            'pembeli' => $pembeli,
+            'alamatUtama' => $alamatUtama,
+            'alamatSebelumnya' => $alamatSebelumnya,
         ]);
     }
 
@@ -56,7 +100,11 @@ class PesananController extends Controller
             'kode_pos' => 'required|digits:5',
             'catatan_hadiah' => 'nullable|string|max:250',
             'metode_bayar' => 'required|in:Midtrans,Transfer Bank,QRIS',
+            'simpan_utama' => 'nullable|boolean',
         ]);
+
+        $simpanUtama = $request->boolean('simpan_utama');
+        unset($data['simpan_utama']);
 
         $pembeli = auth('pembeli')->user();
         $ongkir = config('karyalokal.ongkir');
@@ -157,6 +205,14 @@ class PesananController extends Controller
                 );
         }
 
+        if ($simpanUtama) {
+            $pembeli->simpanAlamatUtama([
+                'alamat' => $data['alamat'],
+                'kota_kecamatan' => $data['kota_kecamatan'],
+                'kode_pos' => $data['kode_pos'],
+            ]);
+        }
+
         return redirect()
             ->route('pesanan')
             ->with(
@@ -167,20 +223,64 @@ class PesananController extends Controller
             );
     }
 
-    public function index()
+    public function index(): View
     {
+        $pesanan = auth('pembeli')->user()
+            ->pesanan()
+            ->with('pembayaran')
+            ->latest('tgl_pesanan')
+            ->orderByDesc('id_pesanan')
+            ->paginate(10);
+        $batasSinkronisasi = now()->subDays(2);
+
+        foreach ($pesanan as $itemPesanan) {
+            $bayar = $itemPesanan->pembayaran;
+            if (
+                $bayar
+                && $bayar->metode_bayar === 'Midtrans'
+                && $bayar->status_bayar === 'Belum Dibayar'
+                && $bayar->midtrans_order_id
+                && $itemPesanan->tgl_pesanan?->gte($batasSinkronisasi)
+            ) {
+                try {
+                    $this->midtrans->sinkronkan($itemPesanan);
+                } catch (Throwable $e) {
+                    Log::error(
+                        'Midtrans gagal menyinkronkan daftar pesanan',
+                        ['kode_pesanan' => $itemPesanan->kode_pesanan] + $this->midtrans->exceptionContext($e)
+                    );
+                }
+            }
+        }
+
+        $pesanan->load('pembayaran');
+
         return view('pembeli.pesanan', [
-            'pesanan' => auth('pembeli')->user()
-                ->pesanan()
-                ->with('pembayaran')
-                ->latest('tgl_pesanan')
-                ->paginate(10),
+            'pesanan' => $pesanan,
         ]);
     }
 
-    public function detail(Pesanan $pesanan)
+    public function detail(Pesanan $pesanan): View
     {
         $this->milikSaya($pesanan);
+        $bayar = $pesanan->pembayaran;
+
+        if (
+            $bayar
+            && $bayar->metode_bayar === 'Midtrans'
+            && $bayar->status_bayar === 'Belum Dibayar'
+            && $bayar->midtrans_order_id
+            && $pesanan->tgl_pesanan?->gte(now()->subDays(2))
+        ) {
+            try {
+                $this->midtrans->sinkronkan($pesanan);
+            } catch (Throwable $e) {
+                Log::error(
+                    'Midtrans gagal menyinkronkan detail pesanan',
+                    ['kode_pesanan' => $pesanan->kode_pesanan] + $this->midtrans->exceptionContext($e)
+                );
+            }
+        }
 
         return view('pembeli.detail', [
             'pesanan' => $pesanan->load(

@@ -9,27 +9,12 @@ use App\Models\Produk;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\UploadedFile;
+use App\Support\Unggah;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class ProdukController extends Controller
 {
-    private function dataFoto($file): string
-    {
-        $isi = file_get_contents($file->getRealPath());
-        if (! is_string($isi) || $isi === '') {
-            throw ValidationException::withMessages([
-                'foto' => 'Satu atau lebih foto tidak dapat dibaca.',
-            ]);
-        }
-
-        $mime = $file->getMimeType() === 'image/png'
-            ? 'image/png'
-            : 'image/jpeg';
-
-        return 'data:' . $mime . ';base64,' . base64_encode($isi);
-    }
-
     private function milikSaya(Produk $produk): void
     {
         abort_unless(
@@ -40,16 +25,7 @@ class ProdukController extends Controller
 
     private function hapusFileFoto(string $fileFoto): void
     {
-        if (str_starts_with($fileFoto, 'data:image/')) {
-            return;
-        }
-
-        $namaFile = basename($fileFoto);
-        $path = public_path('uploads/produk/' . $namaFile);
-
-        if (is_file($path)) {
-            @unlink($path);
-        }
+        Unggah::hapus($fileFoto);
     }
 
     public function create()
@@ -135,7 +111,6 @@ class ProdukController extends Controller
             $data['hapus_foto'] ?? []
         ));
 
-        $fileBaru = [];
         $fileLama = [];
 
         try {
@@ -145,7 +120,6 @@ class ProdukController extends Controller
                 $data,
                 $unggahan,
                 $hapusIds,
-                &$fileBaru,
                 &$fileLama
             ) {
                 if ($baru) {
@@ -220,9 +194,10 @@ class ProdukController extends Controller
                 // Simpan foto baru.
                 foreach ($unggahan as $file) {
                     ++$urutan;
+                    $pathFoto = Unggah::simpan($file, 'produk');
                     DB::table('produk_foto')->insert([
                         'produk_id' => $target->id_produk,
-                        'file_foto' => $this->dataFoto($file),
+                        'file_foto' => $pathFoto,
                         'urutan' => $urutan,
                         'is_utama' => 0,
                         'created_at' => now(),
@@ -266,13 +241,6 @@ class ProdukController extends Controller
             });
 
         } catch (Throwable $e) {
-            // Bersihkan file baru jika transaksi gagal.
-            foreach ($fileBaru as $path) {
-                if (is_file($path)) {
-                    @unlink($path);
-                }
-            }
-
             throw $e;
         }
 
