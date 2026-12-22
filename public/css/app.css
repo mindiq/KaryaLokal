@@ -74,3 +74,18 @@ fieldset{border:1px solid var(--garis);border-radius:8px;margin-bottom:12px}
 @media (max-width:700px){
     .profil-panel{position:fixed;top:64px;right:16px}
 }
+.profil-pembeli-foto{text-align:center;margin-bottom:16px}
+.profil-pembeli-avatar{display:inline-flex;width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:center;border:1px solid var(--garis);background:var(--kertas)}
+.profil-pembeli-inisial{align-items:center;justify-content:center;font-family:Georgia,serif;font-size:2rem;color:var(--daun);background:#e9efe6}
+.profil-summary-foto{width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px;border:1px solid var(--garis)}
+.profil-summary-inisial{display:inline-flex;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;margin-right:6px;background:#e9efe6;color:var(--daun);font-size:.75rem;font-weight:bold}
+.profil summary{display:flex;align-items:center}
+.profil summary{width:28px;height:28px;justify-content:center;border:1px solid var(--garis);border-radius:50%;cursor:pointer;color:var(--redup)}
+.profil-summary-link{display:flex;align-items:center;color:var(--daun);text-decoration:none}
+.profil-chevron{margin-left:5px;color:var(--redup);font-size:.85rem}
+.profil-panel>a{display:block;text-decoration:none;margin-bottom:10px}
+.pilihan-alamat{border:1px solid var(--garis);border-radius:12px;padding:12px;margin:0 0 16px}
+.pilihan-alamat legend{padding:0 6px;font-weight:700}
+.pilihan-alamat-item{align-items:flex-start}
+.pilihan-alamat-item span{line-height:1.35}
+.lencana{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#dcefe1;color:var(--daun);font-size:.75rem}
