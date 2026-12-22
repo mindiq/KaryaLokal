@@ -11,6 +11,23 @@ use Illuminate\Support\Facades\Schema;
 
 class ProfilController extends Controller
 {
+    private function pastikanKolomAlamat(): void
+    {
+        if (DB::getDriverName() !== 'mysql') {
+            return;
+        }
+
+        if (! Schema::hasColumn('pembeli', 'alamat')) {
+            DB::statement('ALTER TABLE pembeli ADD COLUMN alamat VARCHAR(300) NULL');
+        }
+        if (! Schema::hasColumn('pembeli', 'kota_kecamatan')) {
+            DB::statement('ALTER TABLE pembeli ADD COLUMN kota_kecamatan VARCHAR(120) NULL');
+        }
+        if (! Schema::hasColumn('pembeli', 'kode_pos')) {
+            DB::statement('ALTER TABLE pembeli ADD COLUMN kode_pos VARCHAR(5) NULL');
+        }
+    }
+
     public function edit()
     {
         $pembeli = auth('pembeli')->user();
@@ -23,6 +40,8 @@ class ProfilController extends Controller
 
     public function update(Request $request)
     {
+        $this->pastikanKolomAlamat();
+
         $data = $request->validate([
             'nama_pembeli' => 'required|string|max:120',
             'email' => [
