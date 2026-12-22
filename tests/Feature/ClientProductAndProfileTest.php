@@ -126,6 +126,42 @@ class ClientProductAndProfileTest extends TestCase
         $this->assertCount(3, $produk->fotos);
     }
 
+    public function test_edit_saves_multiple_additional_photos(): void
+    {
+        $klien = $this->buatKlien();
+        $kategori = Kategori::create(['nama_kategori' => 'Kerajinan']);
+        $produk = Produk::create([
+            'client_id' => $klien->id_client,
+            'category_id' => $kategori->id_kategori,
+            'nama_produk' => 'Dompet Rotan',
+            'deskripsi' => 'Dompet anyaman rotan.',
+            'stok' => 4,
+            'status_produk' => 'Aktif',
+            'harga' => 95000,
+        ]);
+        $produk->fotos()->create([
+            'file_foto' => 'data:image/jpeg;base64,Zm90bzE=',
+            'urutan' => 0,
+            'is_utama' => 1,
+        ]);
+        $produk->update(['foto' => $produk->fotos()->first()->file_foto]);
+
+        $this->actingAs($klien, 'klien')->put(route('klien.produk.update', $produk), [
+            'nama_produk' => 'Dompet Rotan Premium',
+            'category_id' => $kategori->id_kategori,
+            'deskripsi' => 'Dompet anyaman rotan premium.',
+            'harga' => 110000,
+            'stok' => 4,
+            'foto' => [
+                UploadedFile::fake()->image('dompet-2.jpg'),
+                UploadedFile::fake()->image('dompet-3.jpg'),
+            ],
+        ])->assertRedirect(route('klien.dashboard'));
+
+        $produk = $produk->fresh();
+        $this->assertCount(3, $produk->fotos);
+    }
+
     public function test_new_product_is_active_and_edit_preserves_active_status(): void
     {
         $klien = $this->buatKlien();

@@ -120,11 +120,16 @@ class ProdukController extends Controller
             DB::statement('ALTER TABLE produk_foto MODIFY file_foto MEDIUMTEXT NOT NULL');
         }
 
-        $unggahan = $request->allFiles()['foto'] ?? [];
-        $unggahan = is_array($unggahan) ? array_values(array_filter(
+        $unggahan = $request->file('foto', []);
+        if ($unggahan instanceof UploadedFile) {
+            $unggahan = [$unggahan];
+        } elseif (! is_array($unggahan)) {
+            $unggahan = [];
+        }
+        $unggahan = array_values(array_filter(
             $unggahan,
             fn ($file) => $file instanceof UploadedFile
-        )) : [];
+        ));
 
         $hapusIds = array_values(array_unique(
             $data['hapus_foto'] ?? []

@@ -50,6 +50,15 @@ class KatalogController extends Controller
     {
         abort_unless($produk->status_produk === 'Aktif' && $produk->klien->aktif(), 404);
 
+        $produk->load('fotos');
+        if ($produk->fotos->isEmpty() && trim((string) $produk->foto) !== '') {
+            $produk->fotos()->create([
+                'file_foto' => $produk->foto,
+                'is_utama' => 1,
+                'urutan' => 0,
+            ]);
+        }
+
         return view('publik.detail', ['produk' => $produk->load('fotos', 'ulasan', 'kategori')]);
     }
 
