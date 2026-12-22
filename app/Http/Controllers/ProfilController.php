@@ -8,6 +8,7 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Rule;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class ProfilController extends Controller
 {
@@ -69,7 +70,13 @@ class ProfilController extends Controller
 
         if ($alamatDiisi->every(fn ($value) => $value === '')) {
             $id = (int) $pembeli->id_pembeli;
-            Storage::disk('local')->delete("profil/$id.json");
+            try {
+                Storage::disk('local')->delete("profil/$id.json");
+            } catch (\Throwable) {
+                throw ValidationException::withMessages([
+                    'alamat' => 'Alamat utama tidak dapat dihapus. Silakan coba kembali.',
+                ]);
+            }
         } else {
             try {
                 $pembeli->simpanAlamatUtama([
@@ -105,11 +112,14 @@ class ProfilController extends Controller
 
             try {
                 $pembeli->update(['foto_pembeli' => $fotoProfil]);
-            } catch (QueryException) {
-                if (DB::getDriverName() === 'mysql') {
-                    DB::statement('ALTER TABLE pembeli MODIFY foto_pembeli MEDIUMTEXT NULL');
+            } catch (QueryException $exception) {
+                try {
+                    if (DB::getDriverName() === 'mysql' && ! Schema::hasColumn('pembeli', 'foto_pembeli')) {
+                        DB::statement('ALTER TABLE pembeli ADD COLUMN foto_pembeli MEDIUMTEXT NULL');
+                    }
+
                     $pembeli->update(['foto_pembeli' => $fotoProfil]);
-                } else {
+                } catch (\Throwable) {
                     throw ValidationException::withMessages([
                         'foto' => 'Foto profil tidak dapat disimpan.',
                     ]);
