@@ -21,6 +21,20 @@ class Produk extends Model
     public function fotos() { return $this->hasMany(ProdukFoto::class, 'produk_id')->orderByDesc('is_utama')->orderBy('urutan'); }
     public function ulasan() { return $this->hasMany(Ulasan::class, 'product_id')->latest(); }
 
+    public function galeriFotos()
+    {
+        $fotoUtama = trim((string) $this->foto);
+        $fotoRelasi = $this->fotos
+            ->pluck('file_foto')
+            ->filter(fn ($foto) => is_string($foto) && trim($foto) !== '');
+
+        return collect([$fotoUtama])
+            ->concat($fotoRelasi)
+            ->filter(fn ($foto) => is_string($foto) && trim($foto) !== '')
+            ->unique()
+            ->values();
+    }
+
     /** Produk yang boleh tampil di katalog publik (sama dengan view v_katalog). */
     public function scopeTayang(Builder $q): Builder
     {

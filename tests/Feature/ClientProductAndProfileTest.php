@@ -102,6 +102,30 @@ class ClientProductAndProfileTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_store_saves_all_uploaded_product_photos(): void
+    {
+        $klien = $this->buatKlien();
+        $kategori = Kategori::create(['nama_kategori' => 'Kerajinan']);
+
+        $this->actingAs($klien, 'klien')->post(route('klien.produk.store'), [
+            'nama_produk' => 'Tas Anyaman',
+            'category_id' => $kategori->id_kategori,
+            'deskripsi' => 'Tas anyaman buatan lokal.',
+            'harga' => 180000,
+            'stok' => 5,
+            'foto' => [
+                UploadedFile::fake()->image('tas-1.jpg'),
+                UploadedFile::fake()->image('tas-2.jpg'),
+                UploadedFile::fake()->image('tas-3.jpg'),
+            ],
+        ])->assertRedirect(route('klien.dashboard'));
+
+        $produk = Produk::where('nama_produk', 'Tas Anyaman')->firstOrFail();
+
+        $this->assertDatabaseCount('produk_foto', 3);
+        $this->assertCount(3, $produk->fotos);
+    }
+
     public function test_new_product_is_active_and_edit_preserves_active_status(): void
     {
         $klien = $this->buatKlien();

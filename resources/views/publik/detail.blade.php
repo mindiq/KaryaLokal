@@ -1,25 +1,22 @@
 @extends('layouts.app')
 @section('judul', $produk->nama_produk)
 @section('isi')
+@php($galeriProduk = $produk->galeriFotos())
 <article class="dua">
     <div>
         <div class="produk-carousel" id="produk-carousel" aria-label="Galeri foto {{ $produk->nama_produk }}">
             <div class="produk-carousel-track">
-                @forelse ($produk->fotos as $foto)
-                    <div class="produk-carousel-slide" aria-label="Foto {{ $loop->iteration }} dari {{ $produk->fotos->count() }}">
-                        <x-foto :path="$foto->file_foto" :alt="'Foto '.$loop->iteration.' '.$produk->nama_produk" />
+                @foreach ($galeriProduk as $foto)
+                    <div class="produk-carousel-slide" aria-label="Foto {{ $loop->iteration }} dari {{ $galeriProduk->count() }}">
+                        <x-foto :path="$foto" :alt="'Foto '.$loop->iteration.' '.$produk->nama_produk" />
                     </div>
-                @empty
-                    <div class="produk-carousel-slide" aria-label="Foto produk">
-                        <x-foto :path="$produk->foto" :alt="$produk->nama_produk" />
-                    </div>
-                @endforelse
+                @endforeach
             </div>
-            @if ($produk->fotos->count() > 1)
+            @if ($galeriProduk->count() > 1)
                 <button type="button" class="produk-carousel-panah produk-carousel-sebelumnya" aria-label="Foto sebelumnya">&#8249;</button>
                 <button type="button" class="produk-carousel-panah produk-carousel-berikutnya" aria-label="Foto berikutnya">&#8250;</button>
                 <div class="produk-carousel-indikator" aria-label="Pilih foto">
-                    @foreach ($produk->fotos as $foto)
+                    @foreach ($galeriProduk as $foto)
                         <button type="button" class="produk-carousel-titik" aria-label="Tampilkan foto {{ $loop->iteration }}" @if ($loop->first) aria-current="true" @endif></button>
                     @endforeach
                 </div>

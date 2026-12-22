@@ -8,6 +8,7 @@ use App\Models\Keranjang;
 use App\Models\Produk;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -119,8 +120,11 @@ class ProdukController extends Controller
             DB::statement('ALTER TABLE produk_foto MODIFY file_foto MEDIUMTEXT NOT NULL');
         }
 
-        $unggahan = $request->file('foto', []);
-        $unggahan = is_array($unggahan) ? $unggahan : [];
+        $unggahan = $request->allFiles()['foto'] ?? [];
+        $unggahan = is_array($unggahan) ? array_values(array_filter(
+            $unggahan,
+            fn ($file) => $file instanceof UploadedFile
+        )) : [];
 
         $hapusIds = array_values(array_unique(
             $data['hapus_foto'] ?? []
