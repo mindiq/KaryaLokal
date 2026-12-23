@@ -78,10 +78,6 @@ class KatalogController extends Controller
         } catch (QueryException $exception) {
             Log::error('Homepage could not load catalogue data.', ['exception' => $exception]);
 
-            $banner = collect();
-            $kategori = collect();
-            $unggulan = collect();
-            $terbaru = collect();
             $dataBerandaGagal = true;
         }
 

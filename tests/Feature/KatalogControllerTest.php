@@ -138,15 +138,17 @@ class KatalogControllerTest extends TestCase
         $response->assertDontSee('Banner tersembunyi');
     }
 
-    public function test_homepage_shows_default_hero_and_warning_when_catalog_data_cannot_load(): void
+    public function test_homepage_preserves_loaded_banner_when_catalog_data_cannot_load(): void
     {
+        $this->buatBanner(['judul' => 'Banner tetap tampil']);
         Schema::drop('kategori');
 
         $response = $this->get(route('beranda'));
 
         $response->assertOk();
-        $response->assertSee('Data katalog sementara tidak dapat dimuat.');
-        $response->assertSee('Hadiah kecil. Cerita yang berarti.');
+        $response->assertSee('Sebagian data katalog sementara tidak dapat dimuat.');
+        $response->assertSee('Banner tetap tampil');
+        $response->assertDontSee('Hadiah kecil. Cerita yang berarti.');
     }
 
     public function test_homepage_stays_available_with_legacy_banner_columns(): void

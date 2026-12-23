@@ -2,7 +2,7 @@
 @section('isi')
 @if ($dataBerandaGagal)
     <p class="pesan gagal" role="alert">
-        Data katalog sementara tidak dapat dimuat. Hero bawaan ditampilkan; silakan coba lagi nanti.
+        Sebagian data katalog sementara tidak dapat dimuat. Data yang berhasil dibaca tetap ditampilkan.
     </p>
 @endif
 @if ($banner->isEmpty())
