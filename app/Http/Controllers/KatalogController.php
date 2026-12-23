@@ -46,21 +46,19 @@ class KatalogController extends Controller
                 ->orderBy('id_banner')
                 ->get();
         } elseif (array_diff(['id_banner', 'judul', 'teks', 'teks_cta', 'url_cta', 'gambar', 'status', 'updated_at'], $kolomBanner) === []) {
-            Log::warning('Homepage is using legacy banner columns; apply database/ubah_banner.sql.');
+            Log::warning('Homepage is using legacy banner columns; ordering and scheduling require database/ubah_banner.sql.');
 
             $bannerLama = Banner::where('status', 'Dipublikasikan')
-                ->latest('updated_at')
-                ->first();
+                ->orderBy('id_banner')
+                ->get();
 
-            if ($bannerLama !== null) {
-                $banner = collect([(object) [
-                    'judul' => $bannerLama->judul,
-                    'subjudul' => $bannerLama->teks,
-                    'teks_tombol' => $bannerLama->teks_cta,
-                    'tautan_tombol' => $bannerLama->url_cta,
-                    'gambar' => $bannerLama->gambar,
-                ]]);
-            }
+            $banner = $bannerLama->map(fn (Banner $item): object => (object) [
+                'judul' => $item->judul,
+                'subjudul' => $item->teks,
+                'teks_tombol' => $item->teks_cta,
+                'tautan_tombol' => $item->url_cta,
+                'gambar' => $item->gambar,
+            ])->values();
         } else {
             Log::warning('Homepage banner table is missing required columns.', [
                 'missing_columns' => array_values(array_diff($kolomBaru, $kolomBanner)),

@@ -1,4 +1,4 @@
-SET @skema_banner = DATABASE();
+ERROR 2003 (HY000): Can't connect to MySQL server on 'db-karyalokal-karyalokal.e.aivencloud.com:10172' (10060)SET @skema_banner = DATABASE();
 
 SET @tambah_judul = NOT EXISTS (
     SELECT 1 FROM information_schema.COLUMNS

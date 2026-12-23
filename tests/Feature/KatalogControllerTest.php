@@ -149,6 +149,7 @@ class KatalogControllerTest extends TestCase
             $table->string('url_cta', 200);
             $table->string('gambar', 500);
             $table->string('status');
+            $table->unsignedBigInteger('admin_id')->nullable();
             $table->timestamps();
         });
         DB::table('banner')->insert([
@@ -159,15 +160,26 @@ class KatalogControllerTest extends TestCase
             'gambar' => 'hero-lama.jpg',
             'status' => 'Dipublikasikan',
             'created_at' => now(),
+            'updated_at' => now()->subMinute(),
+        ]);
+        DB::table('banner')->insert([
+            'judul' => 'Hero lama terbaru',
+            'teks' => 'Salinan banner terbaru',
+            'teks_cta' => 'Lihat katalog',
+            'url_cta' => '/katalog',
+            'gambar' => 'hero-lama-terbaru.jpg',
+            'status' => 'Dipublikasikan',
+            'created_at' => now(),
             'updated_at' => now(),
         ]);
 
         $response = $this->get(route('beranda'));
 
         $response->assertOk();
-        $response->assertSee('Hero lama');
+        $response->assertSeeInOrder(['Hero lama', 'Hero lama terbaru']);
         $response->assertSee('Salinan banner lama');
         $response->assertSee('Lihat hadiah');
+        $response->assertSee('data-banner-carousel', false);
     }
 
     private function buatBanner(array $overrides = []): Banner

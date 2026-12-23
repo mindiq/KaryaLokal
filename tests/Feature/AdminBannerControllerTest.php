@@ -279,21 +279,12 @@ class AdminBannerControllerTest extends TestCase
         $response->assertSee('Tanggal mulai (opsional)');
     }
 
-    public function test_admin_banner_page_remains_available_with_legacy_columns(): void
+    public function test_admin_can_manage_banners_with_legacy_columns(): void
     {
         $admin = $this->buatAdmin();
+        Storage::fake(Unggah::disk());
         Schema::drop('banner');
-        Schema::create('banner', function (Blueprint $table): void {
-            $table->id('id_banner');
-            $table->string('judul', 160);
-            $table->string('teks', 300);
-            $table->string('teks_cta', 60);
-            $table->string('url_cta', 200);
-            $table->string('gambar', 500);
-            $table->string('status');
-            $table->unsignedBigInteger('admin_id')->nullable();
-            $table->timestamps();
-        });
+        $this->buatSkemaBannerLegacy();
         DB::table('banner')->insert([
             'judul' => 'Banner lama',
             'teks' => 'Subjudul lama',
@@ -311,9 +302,91 @@ class AdminBannerControllerTest extends TestCase
         $response->assertOk();
         $response->assertSee('Banner lama');
         $response->assertSee('Subjudul lama');
-        $response->assertSee('Skema banner belum lengkap');
-        $response->assertDontSee(route('admin.banner.toggle', 1), false);
-        $response->assertDontSee('Tambah banner');
+        $response->assertSee('Mode kompatibilitas database lama');
+        $response->assertSee('Tambah banner');
+        $response->assertSee('Ubah');
+        $response->assertSee('Sembunyikan');
+        $response->assertSee('Hapus');
+        $response->assertDontSee('Tanggal mulai (opsional)');
+
+        $response = $this->actingAs($admin, 'admin')->post(
+            route('admin.banner.store'),
+            $this->data([
+                'judul' => 'Banner baru',
+                'subjudul' => 'Deskripsi baru',
+                'teks_tombol' => 'Lihat cerita',
+                'tautan_tombol' => '/cerita',
+                'gambar' => UploadedFile::fake()->image('banner-baru.jpg'),
+            ]),
+        );
+
+        $response->assertSessionHas('sukses', 'Banner disimpan.');
+        $this->assertDatabaseHas('banner', [
+            'judul' => 'Banner baru',
+            'teks' => 'Deskripsi baru',
+            'teks_cta' => 'Lihat cerita',
+            'url_cta' => '/cerita',
+            'status' => 'Dipublikasikan',
+            'admin_id' => $admin->id_admin,
+        ]);
+
+        $banner = Banner::where('judul', 'Banner baru')->firstOrFail();
+        $response = $this->actingAs($admin, 'admin')->put(
+            route('admin.banner.update', $banner),
+            $this->data([
+                'judul' => 'Banner diubah',
+                'subjudul' => 'Deskripsi diubah',
+                'teks_tombol' => 'Lihat katalog',
+                'tautan_tombol' => '/katalog',
+                'aktif' => 0,
+            ]),
+        );
+
+        $response->assertSessionHas('sukses', 'Banner disimpan.');
+        $this->assertDatabaseHas('banner', [
+            'id_banner' => $banner->id_banner,
+            'judul' => 'Banner diubah',
+            'teks' => 'Deskripsi diubah',
+            'status' => 'Draft',
+        ]);
+
+        $response = $this->actingAs($admin, 'admin')->post(route('admin.banner.toggle', $banner));
+
+        $response->assertSessionHas('sukses', 'Banner diaktifkan.');
+        $this->assertDatabaseHas('banner', [
+            'id_banner' => $banner->id_banner,
+            'status' => 'Dipublikasikan',
+        ]);
+        $this->assertDatabaseHas('log_aktivitas_admin', [
+            'aksi' => 'banner.aktifkan',
+            'entitas_id' => $banner->id_banner,
+        ]);
+
+        $gambar = $banner->fresh()->gambar;
+        $response = $this->actingAs($admin, 'admin')->delete(route('admin.banner.destroy', $banner));
+
+        $response->assertSessionHas('sukses', 'Banner dihapus.');
+        $this->assertDatabaseMissing('banner', ['id_banner' => $banner->id_banner]);
+        Storage::disk(Unggah::disk())->assertMissing('banner/'.basename($gambar));
+        $this->assertDatabaseHas('log_aktivitas_admin', [
+            'aksi' => 'banner.hapus',
+            'entitas_id' => $banner->id_banner,
+        ]);
+    }
+
+    private function buatSkemaBannerLegacy(): void
+    {
+        Schema::create('banner', function (Blueprint $table): void {
+            $table->id('id_banner');
+            $table->string('judul', 160);
+            $table->string('teks', 300);
+            $table->string('teks_cta', 60);
+            $table->string('url_cta', 200);
+            $table->string('gambar', 500);
+            $table->string('status');
+            $table->unsignedBigInteger('admin_id')->nullable();
+            $table->timestamps();
+        });
     }
 
     private function buatAdmin(): Admin

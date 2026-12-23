@@ -28,20 +28,24 @@
         <input type="file" name="gambar" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" @required(! $ada)>
         <small>JPG, PNG, atau WebP. Gambar dikompres sebelum diunggah (kurang dari 4 MB).</small>
     </label>
-    <label>Urutan
-        <input type="number" name="urutan" min="0" value="{{ $formDikirim ? old('urutan') : ($b?->urutan ?? 0) }}" required>
-    </label>
+    @unless ($schemaBannerLegacy)
+        <label>Urutan
+            <input type="number" name="urutan" min="0" value="{{ $formDikirim ? old('urutan') : ($b?->urutan ?? 0) }}" required>
+        </label>
+    @endunless
     <label>Status
         <select name="aktif" required>
             <option value="1" @selected((string) ($formDikirim ? old('aktif', 0) : ($b?->aktif ? 1 : 0)) === '1')>Aktif</option>
             <option value="0" @selected((string) ($formDikirim ? old('aktif', 0) : ($b?->aktif ? 1 : 0)) === '0')>Disembunyikan</option>
         </select>
     </label>
-    <label>Tanggal mulai (opsional)
-        <input type="datetime-local" name="tanggal_mulai" value="{{ $formDikirim ? old('tanggal_mulai') : ($b?->tanggal_mulai?->format('Y-m-d\TH:i') ?? '') }}">
-    </label>
-    <label>Tanggal selesai (opsional)
-        <input type="datetime-local" name="tanggal_selesai" value="{{ $formDikirim ? old('tanggal_selesai') : ($b?->tanggal_selesai?->format('Y-m-d\TH:i') ?? '') }}">
-    </label>
+    @unless ($schemaBannerLegacy)
+        <label>Tanggal mulai (opsional)
+            <input type="datetime-local" name="tanggal_mulai" value="{{ $formDikirim ? old('tanggal_mulai') : ($b?->tanggal_mulai?->format('Y-m-d\TH:i') ?? '') }}">
+        </label>
+        <label>Tanggal selesai (opsional)
+            <input type="datetime-local" name="tanggal_selesai" value="{{ $formDikirim ? old('tanggal_selesai') : ($b?->tanggal_selesai?->format('Y-m-d\TH:i') ?? '') }}">
+        </label>
+    @endunless
     <button class="tombol" type="submit">Simpan</button>
 </form>
