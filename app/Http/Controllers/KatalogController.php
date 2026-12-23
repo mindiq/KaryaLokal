@@ -17,8 +17,19 @@ class KatalogController extends Controller
 
     public function beranda()
     {
+        $banner = Banner::where('aktif', true)
+            ->where(function ($query): void {
+                $query->whereNull('tanggal_mulai')->orWhere('tanggal_mulai', '<=', now());
+            })
+            ->where(function ($query): void {
+                $query->whereNull('tanggal_selesai')->orWhere('tanggal_selesai', '>=', now());
+            })
+            ->orderBy('urutan')
+            ->orderBy('id_banner')
+            ->get();
+
         return view('publik.beranda', [
-            'banner' => Banner::where('status', 'Dipublikasikan')->latest('updated_at')->first(),
+            'banner' => $banner,
             'kategori' => Kategori::orderBy('id_kategori')->get(),
             'unggulan' => $this->daftar()->where('unggulan', true)->take(4)->get(),
             'terbaru' => $this->daftar()->latest('disetujui_pada')->take(8)->get(),
