@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Banner;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
@@ -135,6 +136,38 @@ class KatalogControllerTest extends TestCase
         $response->assertSee('Hadiah kecil. Cerita yang berarti.');
         $response->assertSee('Temukan hadiah');
         $response->assertDontSee('Banner tersembunyi');
+    }
+
+    public function test_homepage_stays_available_with_legacy_banner_columns(): void
+    {
+        Schema::drop('banner');
+        Schema::create('banner', function (Blueprint $table): void {
+            $table->id('id_banner');
+            $table->string('judul', 160);
+            $table->string('teks', 300);
+            $table->string('teks_cta', 60);
+            $table->string('url_cta', 200);
+            $table->string('gambar', 500);
+            $table->string('status');
+            $table->timestamps();
+        });
+        DB::table('banner')->insert([
+            'judul' => 'Hero lama',
+            'teks' => 'Salinan banner lama',
+            'teks_cta' => 'Lihat hadiah',
+            'url_cta' => '/katalog',
+            'gambar' => 'hero-lama.jpg',
+            'status' => 'Dipublikasikan',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $response = $this->get(route('beranda'));
+
+        $response->assertOk();
+        $response->assertSee('Hero lama');
+        $response->assertSee('Salinan banner lama');
+        $response->assertSee('Lihat hadiah');
     }
 
     private function buatBanner(array $overrides = []): Banner

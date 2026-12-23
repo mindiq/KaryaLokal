@@ -7,6 +7,8 @@ use App\Models\Kategori;
 use App\Models\Klien;
 use App\Models\Produk;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 
 class KatalogController extends Controller
 {
@@ -17,16 +19,53 @@ class KatalogController extends Controller
 
     public function beranda()
     {
-        $banner = Banner::where('aktif', true)
-            ->where(function ($query): void {
-                $query->whereNull('tanggal_mulai')->orWhere('tanggal_mulai', '<=', now());
-            })
-            ->where(function ($query): void {
-                $query->whereNull('tanggal_selesai')->orWhere('tanggal_selesai', '>=', now());
-            })
-            ->orderBy('urutan')
-            ->orderBy('id_banner')
-            ->get();
+        $kolomBanner = Schema::hasTable('banner') ? Schema::getColumnListing('banner') : [];
+        $kolomBaru = [
+            'id_banner',
+            'judul',
+            'subjudul',
+            'teks_tombol',
+            'tautan_tombol',
+            'gambar',
+            'urutan',
+            'aktif',
+            'tanggal_mulai',
+            'tanggal_selesai',
+        ];
+        $banner = collect();
+
+        if (array_diff($kolomBaru, $kolomBanner) === []) {
+            $banner = Banner::where('aktif', true)
+                ->where(function ($query): void {
+                    $query->whereNull('tanggal_mulai')->orWhere('tanggal_mulai', '<=', now());
+                })
+                ->where(function ($query): void {
+                    $query->whereNull('tanggal_selesai')->orWhere('tanggal_selesai', '>=', now());
+                })
+                ->orderBy('urutan')
+                ->orderBy('id_banner')
+                ->get();
+        } elseif (array_diff(['id_banner', 'judul', 'teks', 'teks_cta', 'url_cta', 'gambar', 'status', 'updated_at'], $kolomBanner) === []) {
+            Log::warning('Homepage is using legacy banner columns; apply database/ubah_banner.sql.');
+
+            $bannerLama = Banner::where('status', 'Dipublikasikan')
+                ->latest('updated_at')
+                ->first();
+
+            if ($bannerLama !== null) {
+                $banner = collect([(object) [
+                    'judul' => $bannerLama->judul,
+                    'subjudul' => $bannerLama->teks,
+                    'teks_tombol' => $bannerLama->teks_cta,
+                    'tautan_tombol' => $bannerLama->url_cta,
+                    'gambar' => $bannerLama->gambar,
+                ]]);
+            }
+        } else {
+            Log::warning('Homepage banner table is missing required columns.', [
+                'missing_columns' => array_values(array_diff($kolomBaru, $kolomBanner)),
+            ]);
+        }
 
         return view('publik.beranda', [
             'banner' => $banner,
