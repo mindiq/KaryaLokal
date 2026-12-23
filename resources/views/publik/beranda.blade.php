@@ -1,5 +1,10 @@
 @extends('layouts.app')
 @section('isi')
+@if ($dataBerandaGagal)
+    <p class="pesan gagal" role="alert">
+        Data katalog sementara tidak dapat dimuat. Hero bawaan ditampilkan; silakan coba lagi nanti.
+    </p>
+@endif
 @if ($banner->isEmpty())
     <section class="banner">
         <div>
