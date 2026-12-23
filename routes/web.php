@@ -8,44 +8,7 @@ use App\Http\Controllers\Klien;
 use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\ProfilController;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
-
-Route::post('/internal/admin-reset', function () {
-    $token = (string) env('ADMIN_RESET_TOKEN');
-    if ($token === '' || ! hash_equals($token, (string) request()->header('X-Admin-Reset-Token'))) {
-        abort(403);
-    }
-
-    Artisan::call('migrate', ['--force' => true]);
-
-    $now = now();
-    $updated = DB::table('admin')
-        ->where('username', 'admin.karyalokal')
-        ->update([
-            'password' => Hash::make('password123'),
-            'nama' => 'Administrator KaryaLokal',
-            'updated_at' => $now,
-        ]);
-
-    if ($updated === 0) {
-        DB::table('admin')->insert([
-            'username' => 'admin.karyalokal',
-            'password' => Hash::make('password123'),
-            'nama' => 'Administrator KaryaLokal',
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-    }
-
-    return response()->json([
-        'status' => 'ok',
-        'username' => 'admin.karyalokal',
-        'database' => DB::getDatabaseName(),
-    ]);
-})->middleware('throttle:3,1');
 
 // ---------- Publik ----------
 Route::get('/', [KatalogController::class, 'beranda'])->name('beranda');
@@ -137,6 +100,5 @@ Route::middleware('auth:admin')->prefix('admin')->name('admin.')->group(function
     Route::post('pembayaran/{pembayaran}/tolak', [Admin\PembayaranController::class, 'tolak'])->name('pembayaran.tolak');
 
     Route::resource('kategori', Admin\KategoriController::class)->only('index', 'store', 'update', 'destroy');
-    Route::resource('banner', Admin\BannerController::class)->only('index', 'store', 'update', 'destroy');
 });
 ?>

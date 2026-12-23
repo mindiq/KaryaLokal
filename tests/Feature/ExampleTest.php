@@ -12,17 +12,6 @@ class ExampleTest extends TestCase
     {
         parent::setUp();
 
-        Schema::create('banner', function (Blueprint $table): void {
-            $table->id();
-            $table->string('judul');
-            $table->text('teks')->nullable();
-            $table->string('url_cta')->nullable();
-            $table->string('teks_cta')->nullable();
-            $table->text('gambar')->nullable();
-            $table->string('status')->default('Dipublikasikan');
-            $table->timestamps();
-        });
-
         Schema::create('kategori', function (Blueprint $table): void {
             $table->id('id_kategori');
             $table->string('nama_kategori');
@@ -72,17 +61,34 @@ class ExampleTest extends TestCase
         Schema::dropIfExists('produk');
         Schema::dropIfExists('user_client');
         Schema::dropIfExists('kategori');
-        Schema::dropIfExists('banner');
         parent::tearDown();
     }
 
-    /**
-     * A basic test example.
-     */
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_homepage_renders_static_hero_without_a_banner_table(): void
     {
         $response = $this->get('/');
 
-        $response->assertStatus(200);
+        $response->assertOk();
+        $response->assertSee('Hadiah kecil. Cerita yang berarti.');
+        $response->assertSee('Temukan hadiah');
+    }
+
+    public function test_homepage_stays_available_when_catalogue_query_fails(): void
+    {
+        Schema::drop('produk');
+
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('Hadiah kecil. Cerita yang berarti.');
+        $response->assertSee('Sebagian data beranda sementara tidak dapat dimuat.');
+    }
+
+    public function test_catalog_displays_empty_state_when_no_products_match(): void
+    {
+        $response = $this->get('/katalog');
+
+        $response->assertOk();
+        $response->assertSee('Tidak ada produk yang cocok. Coba kata kunci atau kategori lain.');
     }
 }

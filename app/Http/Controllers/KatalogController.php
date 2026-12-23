@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Banner;
 use App\Models\Kategori;
 use App\Models\Klien;
 use App\Models\Produk;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class KatalogController extends Controller
 {
@@ -17,11 +18,28 @@ class KatalogController extends Controller
 
     public function beranda()
     {
+        $kategori = collect();
+        $unggulan = collect();
+        $terbaru = collect();
+        $dataBerandaGagal = false;
+
+        try {
+            $kategori = Kategori::orderBy('id_kategori')->get();
+            $unggulan = $this->daftar()->where('unggulan', true)->take(4)->get();
+            $terbaru = $this->daftar()->latest('disetujui_pada')->take(8)->get();
+        } catch (QueryException $exception) {
+            Log::error('Homepage catalogue query failed.', ['exception' => $exception]);
+            $kategori = collect();
+            $unggulan = collect();
+            $terbaru = collect();
+            $dataBerandaGagal = true;
+        }
+
         return view('publik.beranda', [
-            'banner' => Banner::where('status', 'Dipublikasikan')->latest('updated_at')->first(),
-            'kategori' => Kategori::orderBy('id_kategori')->get(),
-            'unggulan' => $this->daftar()->where('unggulan', true)->take(4)->get(),
-            'terbaru' => $this->daftar()->latest('disetujui_pada')->take(8)->get(),
+            'kategori' => $kategori,
+            'unggulan' => $unggulan,
+            'terbaru' => $terbaru,
+            'dataBerandaGagal' => $dataBerandaGagal,
         ]);
     }
 

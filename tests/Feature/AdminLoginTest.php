@@ -67,4 +67,11 @@ class AdminLoginTest extends TestCase
         $response->assertSessionHasErrors('username');
         $this->assertGuest('admin');
     }
+
+    public function test_admin_reset_http_endpoint_is_not_available(): void
+    {
+        $response = $this->post('/internal/admin-reset');
+
+        $response->assertStatus(404);
+    }
 }

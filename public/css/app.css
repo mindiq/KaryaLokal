@@ -41,9 +41,8 @@ fieldset{border:1px solid var(--garis);border-radius:8px;margin-bottom:12px}
 .produk-carousel-titik{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.58);cursor:pointer}
 .produk-carousel-titik[aria-current="true"]{width:22px;border-radius:999px;background:#fff}
 .galeri{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}.galeri .foto{font-size:.75rem}.galeri.besar{grid-template-columns:repeat(2,1fr)}
-.banner{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:center;background:#eef1e9;border-radius:20px;padding:32px}
-.banner h1{font-size:2.4rem;margin:0}
-.banner-admin-pratinjau{max-width:420px;aspect-ratio:16/9;margin:6px 0 12px}
+.hero{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:center;background:#eef1e9;border-radius:20px;padding:32px}
+.hero h1{font-size:2.4rem;margin:0}
 .chip{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}.chip a{border:1px solid var(--garis);background:#fff;border-radius:999px;padding:6px 16px;text-decoration:none}.chip a.pilih{background:var(--daun);color:#fff}
 .harga{font-weight:700;color:var(--rona)}.harga.besar{font-size:1.5rem}
 .redup{color:var(--redup)}.bintang{color:#c8901f}

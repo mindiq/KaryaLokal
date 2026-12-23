@@ -1,15 +1,16 @@
 @extends('layouts.app')
 @section('isi')
-@if ($banner)
-<section class="banner">
-    <div>
-        <h1>{{ $banner->judul }}</h1>
-        <p>{{ $banner->teks }}</p>
-        <a class="tombol" href="{{ url($banner->url_cta) }}">{{ $banner->teks_cta }}</a>
-    </div>
-    <x-foto :path="$banner->gambar" alt="KaryaLokal" />
-</section>
+@if ($dataBerandaGagal)
+    <p class="pesan" role="status">Sebagian data beranda sementara tidak dapat dimuat.</p>
 @endif
+<section class="hero">
+    <div>
+        <h1>Hadiah kecil. Cerita yang berarti.</h1>
+        <p>Temukan buket, hampers, dan kerajinan pilihan UMKM lokal. Untuk merayakan mereka yang istimewa.</p>
+        <a class="tombol" href="{{ route('katalog') }}">Temukan hadiah</a>
+    </div>
+    <span class="foto kosong" role="img" aria-label="Hadiah dari UMKM lokal">Hadiah dari UMKM lokal</span>
+</section>
 <nav class="chip" aria-label="Kategori">
     @foreach ($kategori as $k)<a href="{{ route('katalog', ['kategori' => $k->id_kategori]) }}">{{ $k->nama_kategori }}</a>@endforeach
 </nav>

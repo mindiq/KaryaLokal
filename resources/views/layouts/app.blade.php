@@ -21,7 +21,6 @@
                     <a href="{{ route('admin.pembayaran') }}">Pembayaran</a>
                     <a href="{{ route('admin.transaksi') }}">Transaksi</a>
                     <a href="{{ route('admin.kategori.index') }}">Kategori</a>
-                    <a href="{{ route('admin.banner.index') }}">Banner</a>
                     <a href="{{ route('admin.logout') }}">Keluar ({{ auth('admin')->user()->nama }})</a>
                 @endauth
             @elseif ($area === 'klien')
