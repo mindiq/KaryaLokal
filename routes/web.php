@@ -137,7 +137,6 @@ Route::middleware('auth:admin')->prefix('admin')->name('admin.')->group(function
     Route::post('pembayaran/{pembayaran}/tolak', [Admin\PembayaranController::class, 'tolak'])->name('pembayaran.tolak');
 
     Route::resource('kategori', Admin\KategoriController::class)->only('index', 'store', 'update', 'destroy');
-    Route::post('banner/{banner}/toggle', [Admin\BannerController::class, 'toggle'])->name('banner.toggle');
     Route::resource('banner', Admin\BannerController::class)->only('index', 'store', 'update', 'destroy');
 });
 ?>

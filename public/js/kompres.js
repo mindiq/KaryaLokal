@@ -100,7 +100,7 @@
                         input.files = transfer.files;
                     }
 
-                    if (total >= 4 * 1024 * 1024) {
+                    if (total > 4 * 1024 * 1024) {
                         let pesan = form.querySelector('.pesan-kompres-gambar');
                         if (!pesan) {
                             pesan = document.createElement('p');
@@ -108,7 +108,7 @@
                             pesan.setAttribute('role', 'alert');
                             form.prepend(pesan);
                         }
-                        pesan.textContent = 'Total ukuran foto harus kurang dari 4 MB. Kurangi jumlah foto atau pilih foto yang lebih kecil.';
+                        pesan.textContent = 'Total ukuran foto terlalu besar. Kurangi jumlah foto atau pilih foto yang lebih kecil.';
                         return;
                     }
 

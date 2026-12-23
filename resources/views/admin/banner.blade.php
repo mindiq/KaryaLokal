@@ -2,58 +2,28 @@
 @section('judul', 'Banner')
 @section('isi')
 <h1>Banner beranda</h1>
-<p class="redup">Banner aktif akan tampil sesuai urutan dan jadwal yang ditentukan.</p>
-@if ($schemaBannerLegacy)
-    <p class="pesan" role="status">
-        Mode kompatibilitas database lama aktif. Banner dapat ditambah, diubah, diaktifkan, disembunyikan, dan dihapus. Urutan mengikuti ID; jadwal dan pengurutan manual memerlukan upgrade SQL.
-    </p>
-@elseif (! $schemaBannerLengkap)
-    <p class="pesan gagal" role="alert">
-        Skema banner tidak kompatibel. Halaman ditampilkan dalam mode baca saja.
-    </p>
-@endif
-
-@forelse ($banner as $b)
-    <article class="panel">
-        <div class="dua">
+<p class="redup">Beranda menampilkan banner “Dipublikasikan” yang terakhir disimpan.</p>
+@foreach ($banner->push(new \App\Models\Banner) as $b)
+    <div class="panel">
+        <h2>{{ $b->exists ? $b->judul : 'Banner baru' }}</h2>
+        @if ($b->exists)
             <div>
+                <strong>Gambar saat ini</strong>
                 <x-foto class="banner-admin-pratinjau" :path="$b->gambar" :alt="$b->judul" />
-                <h2>{{ $b->judul }}</h2>
-                <p>{{ $b->subjudul }}</p>
+                <p class="redup">Jika preview hanya menampilkan placeholder, gambar tidak dapat diakses. Unggah gambar baru untuk menggantinya.</p>
             </div>
-            <div>
-                <p>Urutan: {{ $schemaBannerLegacy ? 'Otomatis (ID)' : $b->urutan }}</p>
-                <p>Status: <span class="status {{ $b->aktif ? 'aktif' : 'nonaktif' }}">{{ $b->aktif ? 'Aktif' : 'Disembunyikan' }}</span></p>
-                @unless ($schemaBannerLegacy)
-                    <p>Mulai: {{ $b->tanggal_mulai?->format('d/m/Y H:i') ?? 'Tanpa batas' }}</p>
-                    <p>Selesai: {{ $b->tanggal_selesai?->format('d/m/Y H:i') ?? 'Tanpa batas' }}</p>
-                @endunless
-                @if ($schemaBannerLengkap || $schemaBannerLegacy)
-                    <div class="aksi">
-                        <details>
-                            <summary class="tombol garis">Ubah</summary>
-                            @include('admin.partials.form-banner', ['b' => $b, 'schemaBannerLegacy' => $schemaBannerLegacy])
-                        </details>
-                        <form method="post" action="{{ route('admin.banner.toggle', $b) }}">
-                            @csrf
-                            <button class="tombol garis" type="submit">{{ $b->aktif ? 'Sembunyikan' : 'Aktifkan' }}</button>
-                        </form>
-                        <form method="post" action="{{ route('admin.banner.destroy', $b) }}">
-                            @csrf
-                            @method('delete')
-                            <button class="tombol bahaya" type="submit">Hapus</button>
-                        </form>
-                    </div>
-                @endif
-            </div>
-        </div>
-    </article>
-@empty
-    <p class="panel">Belum ada banner.</p>
-@endforelse
-
-@if ($schemaBannerLengkap || $schemaBannerLegacy)
-    <h2>Tambah banner</h2>
-    @include('admin.partials.form-banner', ['b' => null, 'schemaBannerLegacy' => $schemaBannerLegacy])
-@endif
+        @endif
+        <form method="post" enctype="multipart/form-data" action="{{ $b->exists ? route('admin.banner.update', $b) : route('admin.banner.store') }}">
+            @csrf @if ($b->exists) @method('put') @endif
+            <label>Judul <input name="judul" value="{{ $b->judul }}" required></label>
+            <label>Teks <textarea name="teks" required>{{ $b->teks }}</textarea></label>
+            <label>Teks tombol <input name="teks_cta" value="{{ $b->teks_cta }}" required></label>
+            <label>Tautan tombol <input name="url_cta" value="{{ $b->url_cta ?? '/katalog' }}" required></label>
+            <label>Gambar <input type="file" name="gambar" accept=".jpg,.jpeg,.png" @required(! $b->exists)>@if ($b->exists)<small>Kosongkan untuk mempertahankan gambar saat ini.</small>@endif</label>
+            <label>Status <select name="status"><option>Draft</option><option @selected($b->status === 'Dipublikasikan')>Dipublikasikan</option></select></label>
+            <button class="tombol">Simpan</button>
+        </form>
+        @if ($b->exists)<form method="post" action="{{ route('admin.banner.destroy', $b) }}">@csrf @method('delete')<button class="tautan">Hapus banner</button></form>@endif
+    </div>
+@endforeach
 @endsection
