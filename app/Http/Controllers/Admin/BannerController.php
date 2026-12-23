@@ -8,14 +8,69 @@ use App\Models\LogAktivitas;
 use App\Support\Unggah;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class BannerController extends Controller
 {
     public function index(): View
     {
+        $tableExists = Schema::hasTable('banner');
+        $kolom = $tableExists ? Schema::getColumnListing('banner') : [];
+        $kolomWajib = [
+            'id_banner',
+            'judul',
+            'subjudul',
+            'teks_tombol',
+            'tautan_tombol',
+            'gambar',
+            'urutan',
+            'aktif',
+            'tanggal_mulai',
+            'tanggal_selesai',
+            'admin_id',
+            'created_at',
+            'updated_at',
+        ];
+        $schemaLengkap = $tableExists && array_diff($kolomWajib, $kolom) === [];
+
+        if ($schemaLengkap) {
+            $banner = Banner::orderBy('urutan')->orderBy('id_banner')->get();
+        } elseif ($tableExists) {
+            $missingColumns = array_values(array_diff($kolomWajib, $kolom));
+            Log::warning('Admin banner page is read-only because the banner schema is incomplete.', [
+                'missing_columns' => $missingColumns,
+            ]);
+
+            $banner = Banner::query()->get()->map(function (Banner $item) use ($kolom): Banner {
+                $item->setAttribute('judul', $item->getAttribute('judul') ?? '');
+                $item->setAttribute('subjudul', $item->getAttribute('subjudul') ?? $item->getAttribute('teks') ?? '');
+                $item->setAttribute('teks_tombol', $item->getAttribute('teks_tombol') ?? $item->getAttribute('teks_cta') ?? '');
+                $item->setAttribute('tautan_tombol', $item->getAttribute('tautan_tombol') ?? $item->getAttribute('url_cta') ?? '');
+                $item->setAttribute('gambar', $item->getAttribute('gambar') ?? '');
+                $item->setAttribute('urutan', (int) ($item->getAttribute('urutan') ?? 0));
+                $item->setAttribute(
+                    'aktif',
+                    (bool) ($item->getAttribute('aktif') ?? ($item->getAttribute('status') === 'Dipublikasikan')),
+                );
+                $item->setAttribute('tanggal_mulai', $item->getAttribute('tanggal_mulai'));
+                $item->setAttribute('tanggal_selesai', $item->getAttribute('tanggal_selesai'));
+
+                return $item;
+            });
+
+            if (in_array('updated_at', $kolom, true)) {
+                $banner = $banner->sortByDesc('updated_at')->values();
+            }
+        } else {
+            $banner = collect();
+            Log::warning('Admin banner page is read-only because the banner table does not exist.');
+        }
+
         return view('admin.banner', [
-            'banner' => Banner::orderBy('urutan')->orderBy('id_banner')->get(),
+            'banner' => $banner,
+            'schemaBannerLengkap' => $schemaLengkap,
         ]);
     }
 

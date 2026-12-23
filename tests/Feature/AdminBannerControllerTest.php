@@ -9,6 +9,7 @@ use App\Models\Pembeli;
 use App\Support\Unggah;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -276,6 +277,43 @@ class AdminBannerControllerTest extends TestCase
         $response->assertSee('Sembunyikan');
         $response->assertSee('Hapus');
         $response->assertSee('Tanggal mulai (opsional)');
+    }
+
+    public function test_admin_banner_page_remains_available_with_legacy_columns(): void
+    {
+        $admin = $this->buatAdmin();
+        Schema::drop('banner');
+        Schema::create('banner', function (Blueprint $table): void {
+            $table->id('id_banner');
+            $table->string('judul', 160);
+            $table->string('teks', 300);
+            $table->string('teks_cta', 60);
+            $table->string('url_cta', 200);
+            $table->string('gambar', 500);
+            $table->string('status');
+            $table->unsignedBigInteger('admin_id')->nullable();
+            $table->timestamps();
+        });
+        DB::table('banner')->insert([
+            'judul' => 'Banner lama',
+            'teks' => 'Subjudul lama',
+            'teks_cta' => 'CTA lama',
+            'url_cta' => '/katalog',
+            'gambar' => 'gambar-lama.jpg',
+            'status' => 'Dipublikasikan',
+            'admin_id' => $admin->id_admin,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $response = $this->actingAs($admin, 'admin')->get(route('admin.banner.index'));
+
+        $response->assertOk();
+        $response->assertSee('Banner lama');
+        $response->assertSee('Subjudul lama');
+        $response->assertSee('Skema banner belum lengkap');
+        $response->assertDontSee(route('admin.banner.toggle', 1), false);
+        $response->assertDontSee('Tambah banner');
     }
 
     private function buatAdmin(): Admin
