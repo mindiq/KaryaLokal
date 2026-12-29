@@ -2,7 +2,7 @@
 
 return [
     'ongkir' => 15000,
-    'metode_kirim' => 'Kurir lokal Bandung',
+    'metode_kirim' => 'Pengiriman diatur langsung bersama penjual via WhatsApp setelah pembayaran terverifikasi.',
     'batas_bayar_jam' => 8,
 
     // GANTI dengan rekening resmi Anda. Nilai di bawah hanya contoh.

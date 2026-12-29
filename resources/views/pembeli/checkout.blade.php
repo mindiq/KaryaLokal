@@ -92,7 +92,7 @@
                 <x-rupiah :n="$i->produk->harga * $i->jumlah" /> + ongkir <x-rupiah :n="$ongkir" /></p>
         @endforeach
         <p class="harga besar">Total <x-rupiah :n="$items->sum(fn ($i) => $i->produk->harga * $i->jumlah + $ongkir)" /></p>
-        <p class="redup">{{ config('karyalokal.metode_kirim') }}. Setiap produk menjadi satu pesanan dengan pembayaran sendiri.</p>
+        <p class="redup">{{ config('karyalokal.metode_kirim') }}</p>
     </aside>
 </div>
 @push('skrip')
