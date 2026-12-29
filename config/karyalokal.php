@@ -9,4 +9,9 @@ return [
     'rekening' => 'Bank Contoh 000-000-0000 a.n. KaryaLokal',
     // Simpan gambar QRIS di public/uploads/qris.png
     'qris' => 'uploads/qris.png',
+
+    // Keys match nama_toko after trimming and case normalization.
+    'whatsapp_pengiriman' => [
+        'floristby.ayye' => env('WA_PENGIRIMAN_FLORISTBY_AYYE'),
+    ],
 ];

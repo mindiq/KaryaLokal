@@ -1,7 +1,17 @@
 @extends('layouts.app')
 @section('judul', $pesanan->kode_pesanan)
 @section('isi')
-@php($bayar = $pesanan->pembayaran)
+@php
+    $bayar = $pesanan->pembayaran;
+    $toko = $pesanan->produk->klien;
+    $nomorWaKlien = \App\Support\WhatsAppShipping::findSellerWhatsAppNumber(
+        $pesanan,
+        config('karyalokal.whatsapp_pengiriman', []),
+    );
+    $urlPengirimanWhatsApp = \App\Support\WhatsAppShipping::buildWhatsAppShippingUrl($pesanan, $nomorWaKlien);
+    $ringkasanPengiriman = \App\Support\WhatsAppShipping::buildWhatsAppShippingMessage($pesanan);
+    $pembayaranTerverifikasi = $bayar?->status_bayar === 'Terverifikasi';
+@endphp
 <h1>Pesanan {{ $pesanan->kode_pesanan }}</h1>
 <p><x-status :s="$pesanan->status_pesanan" /> <x-status :s="$bayar->status_bayar" /></p>
 <div class="dua">
@@ -47,12 +57,10 @@
             </form>
         @elseif ($bayar->status_bayar === 'Menunggu Verifikasi')
             <p>Bukti Anda sedang diperiksa admin.</p>
-        @elseif ($pesanan->status_pesanan === 'Diproses')
-            <form method="post" action="{{ route('pesanan.diterima', $pesanan) }}">@csrf<button class="tombol">Pesanan sudah diterima</button></form>
-        @elseif ($pesanan->ulasan)
+        @elseif ($pesanan->status_pesanan !== 'Diproses' && $pesanan->ulasan)
             <h2>Ulasan Anda</h2>
             <p class="bintang">{{ str_repeat('★', $pesanan->ulasan->rating) }}</p><p>{{ $pesanan->ulasan->komentar }}</p>
-        @else
+        @elseif ($pesanan->status_pesanan !== 'Diproses')
             <h2>Beri ulasan</h2>
             <form method="post" action="{{ route('pesanan.ulas', $pesanan) }}">
                 @csrf
@@ -60,6 +68,28 @@
                 <label>Komentar (minimal 10 karakter) <textarea name="komentar" minlength="10" maxlength="500" required>{{ old('komentar') }}</textarea></label>
                 <button class="tombol">Kirim ulasan</button>
             </form>
+        @endif
+        @if ($pesanan->status_pesanan === 'Diproses')
+            @if ($pembayaranTerverifikasi && $urlPengirimanWhatsApp)
+                <a class="tombol garis" id="atur-pengiriman-whatsapp" href="{{ $urlPengirimanWhatsApp }}" target="_blank" rel="noopener noreferrer">Atur Pengiriman via WhatsApp</a>
+            @else
+                <button type="button" class="tombol garis" disabled>Atur Pengiriman via WhatsApp</button>
+            @endif
+            @unless ($pembayaranTerverifikasi)
+                <p class="pesan gagal" role="alert">Pembayaran belum terverifikasi. Tombol pengiriman WhatsApp baru aktif setelah pembayaran berhasil.</p>
+            @endunless
+            @unless ($urlPengirimanWhatsApp)
+                <p class="pesan" role="status">Nomor WhatsApp penjual belum tersedia atau formatnya tidak valid. Anda tetap bisa menyalin ringkasan pesanan.</p>
+                <button type="button" class="tombol garis" id="salin-ringkasan-pengiriman">Salin Ringkasan Pesanan</button>
+                <textarea id="ringkasan-pengiriman-manual" aria-label="Ringkasan pesanan untuk disalin" readonly hidden>{{ $ringkasanPengiriman }}</textarea>
+            @endif
+            @if (app()->environment('local'))
+                <p class="redup">Diagnostik WA: order.nama_toko="{{ $pesanan->getAttribute('nama_toko') ?? '—' }}"; order.seller_slug="{{ $pesanan->getAttribute('seller_slug') ?? '—' }}"; produk.klien.nama_toko="{{ $toko->nama_toko }}"; kode_toko="{{ $toko->kode_toko ?? '—' }}".</p>
+            @endif
+            <p class="pesan" id="status-pengiriman-whatsapp" role="status" aria-live="polite" hidden></p>
+            @if ($pembayaranTerverifikasi)
+                <form method="post" action="{{ route('pesanan.diterima', $pesanan) }}">@csrf<button class="tombol">Pesanan sudah diterima</button></form>
+            @endif
         @endif
     </section>
 </div>
@@ -165,6 +195,61 @@ const polling = setInterval(async () => {
         clearInterval(polling);
     }
 }, 5000);
+</script>
+@endif
+@if ($pesanan->status_pesanan === 'Diproses')
+<script>
+const statusPengirimanWhatsApp = document.getElementById('status-pengiriman-whatsapp');
+const tautanPengirimanWhatsApp = document.getElementById('atur-pengiriman-whatsapp');
+
+tautanPengirimanWhatsApp?.addEventListener('click', (event) => {
+    event.preventDefault();
+    const tabWhatsApp = window.open(tautanPengirimanWhatsApp.href, '_blank');
+
+    if (!tabWhatsApp) {
+        statusPengirimanWhatsApp.textContent = 'Pop-up diblokir browser. Izinkan pop-up untuk situs ini, lalu klik tombol WhatsApp lagi.';
+    } else {
+        tabWhatsApp.opener = null;
+        statusPengirimanWhatsApp.textContent = 'WhatsApp dibuka di tab baru.';
+    }
+
+    statusPengirimanWhatsApp.hidden = false;
+});
+
+document.getElementById('salin-ringkasan-pengiriman')?.addEventListener('click', async () => {
+    const ringkasan = {{ \Illuminate\Support\Js::from($ringkasanPengiriman) }};
+    const teksManual = document.getElementById('ringkasan-pengiriman-manual');
+
+    try {
+        if (!navigator.clipboard?.writeText) {
+            throw new Error('Clipboard API tidak tersedia.');
+        }
+
+        await navigator.clipboard.writeText(ringkasan);
+        statusPengirimanWhatsApp.textContent = 'Ringkasan pesanan tersalin.';
+        statusPengirimanWhatsApp.hidden = false;
+    } catch (error) {
+        teksManual.hidden = false;
+        teksManual.focus();
+        teksManual.select();
+
+        let tersalin = false;
+        try {
+            tersalin = document.execCommand('copy');
+        } catch (fallbackError) {
+            tersalin = false;
+        }
+
+        statusPengirimanWhatsApp.textContent = tersalin
+            ? 'Ringkasan pesanan tersalin.'
+            : 'Penyalinan otomatis gagal. Ringkasan sudah dipilih; tekan Ctrl+C untuk menyalin.';
+        statusPengirimanWhatsApp.hidden = false;
+
+        if (tersalin) {
+            teksManual.hidden = true;
+        }
+    }
+});
 </script>
 @endif
 @endpush
