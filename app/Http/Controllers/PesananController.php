@@ -107,12 +107,10 @@ class PesananController extends Controller
         unset($data['simpan_utama']);
 
         $pembeli = auth('pembeli')->user();
-        $ongkir = config('karyalokal.ongkir');
 
         $berhasil = DB::transaction(function () use (
             $data,
             $pembeli,
-            $ongkir
         ) {
             // Ambil dan kunci item keranjang yang dipilih.
             $items = $pembeli->keranjang()
@@ -174,10 +172,9 @@ class PesananController extends Controller
 
                     'jumlah' => $item->jumlah,
                     'harga_satuan' => $produk->harga,
-                    'ongkir' => $ongkir,
                     'total_harga' => (
                         $produk->harga * $item->jumlah
-                    ) + $ongkir,
+                    ),
 
                     'status_pesanan' => 'Menunggu Pembayaran',
                     'metode_kirim' => config('karyalokal.metode_kirim'),

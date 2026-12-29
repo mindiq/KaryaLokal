@@ -1,7 +1,6 @@
 <?php
 
 return [
-    'ongkir' => 15000,
     'metode_kirim' => 'Pengiriman diatur langsung bersama penjual via WhatsApp setelah pembayaran terverifikasi.',
     'batas_bayar_jam' => 8,
 

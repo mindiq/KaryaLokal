@@ -88,7 +88,6 @@ class WhatsAppShipping
             'ID Pesanan: '.$order->kode_pesanan,
             'Status pembayaran: '.$paymentSummary,
             'Produk: '.$order->nama_produk.' × '.$order->jumlah,
-            'Ongkir: Rp'.number_format((float) $order->ongkir, 0, ',', '.'),
             'Total: Rp'.number_format((float) $order->total_harga, 0, ',', '.'),
             'Pembeli: '.$order->nama_pembeli,
             'Penerima: '.$order->nama_penerima,

@@ -7,7 +7,7 @@
     $nomorWaKlien = \App\Support\WhatsAppShipping::findSellerWhatsAppNumber(
         $pesanan,
         config('karyalokal.whatsapp_pengiriman', []),
-    );
+    ) ?? $toko->nomorWa();
     $urlPengirimanWhatsApp = \App\Support\WhatsAppShipping::buildWhatsAppShippingUrl($pesanan, $nomorWaKlien);
     $ringkasanPengiriman = \App\Support\WhatsAppShipping::buildWhatsAppShippingMessage($pesanan);
     $pembayaranTerverifikasi = $bayar?->status_bayar === 'Terverifikasi';
@@ -17,7 +17,7 @@
 <div class="dua">
     <section class="panel">
         <p><strong>{{ $pesanan->nama_produk }}</strong> × {{ $pesanan->jumlah }}<br><span class="redup">{{ $pesanan->produk->klien->nama_toko }}</span></p>
-        <p>Harga satuan <x-rupiah :n="$pesanan->harga_satuan" /><br>Ongkir <x-rupiah :n="$pesanan->ongkir" /></p>
+        <p>Harga satuan <x-rupiah :n="$pesanan->harga_satuan" /></p>
         <p class="harga besar">Total <x-rupiah :n="$pesanan->total_harga" /></p>
         <p>{{ $pesanan->nama_penerima }} · {{ $pesanan->no_hp_penerima }}<br>{{ $pesanan->alamat }}, {{ $pesanan->kota_kecamatan }} {{ $pesanan->kode_pos }}</p>
         @if ($pesanan->catatan_hadiah)<p><em>“{{ $pesanan->catatan_hadiah }}”</em></p>@endif
@@ -71,9 +71,9 @@
         @endif
         @if ($pesanan->status_pesanan === 'Diproses')
             @if ($pembayaranTerverifikasi && $urlPengirimanWhatsApp)
-                <a class="tombol garis" id="atur-pengiriman-whatsapp" href="{{ $urlPengirimanWhatsApp }}" target="_blank" rel="noopener noreferrer">Atur Pengiriman via WhatsApp</a>
+                <a class="tombol garis aksi-pengiriman" id="atur-pengiriman-whatsapp" href="{{ $urlPengirimanWhatsApp }}" target="_blank" rel="noopener noreferrer">Atur Pengiriman via WhatsApp</a>
             @else
-                <button type="button" class="tombol garis" disabled>Atur Pengiriman via WhatsApp</button>
+                <button type="button" class="tombol garis aksi-pengiriman" disabled>Atur Pengiriman via WhatsApp</button>
             @endif
             @unless ($pembayaranTerverifikasi)
                 <p class="pesan gagal" role="alert">Pembayaran belum terverifikasi. Tombol pengiriman WhatsApp baru aktif setelah pembayaran berhasil.</p>

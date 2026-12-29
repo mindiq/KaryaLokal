@@ -86,12 +86,11 @@
     </form>
     <aside class="panel">
         <h2>Ringkasan</h2>
-        @php($ongkir = config('karyalokal.ongkir'))
         @foreach ($items as $i)
             <p>{{ $i->produk->nama_produk }} × {{ $i->jumlah }}<br>
-                <x-rupiah :n="$i->produk->harga * $i->jumlah" /> + ongkir <x-rupiah :n="$ongkir" /></p>
+                <x-rupiah :n="$i->produk->harga * $i->jumlah" /></p>
         @endforeach
-        <p class="harga besar">Total <x-rupiah :n="$items->sum(fn ($i) => $i->produk->harga * $i->jumlah + $ongkir)" /></p>
+        <p class="harga besar">Total <x-rupiah :n="$items->sum(fn ($i) => $i->produk->harga * $i->jumlah)" /></p>
         <p class="redup">{{ config('karyalokal.metode_kirim') }}</p>
     </aside>
 </div>

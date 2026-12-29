@@ -96,7 +96,6 @@ class MidtransController extends Controller
                 'item_details' => [
                     ['id' => (string) $pesanan->product_id, 'price' => (int) $pesanan->harga_satuan,
                         'quantity' => (int) $pesanan->jumlah, 'name' => mb_substr($pesanan->nama_produk, 0, 50)],
-                    ['id' => 'ONGKIR', 'price' => (int) $pesanan->ongkir, 'quantity' => 1, 'name' => 'Ongkos kirim'],
                 ],
                 'customer_details' => ['first_name' => $pesanan->nama_penerima, 'phone' => $pesanan->no_hp_penerima],
             ]);
