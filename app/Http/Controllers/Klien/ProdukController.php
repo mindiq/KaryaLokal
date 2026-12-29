@@ -258,4 +258,3 @@ class ProdukController extends Controller
             ->with('sukses', $pesan);
     }
 }
-?>

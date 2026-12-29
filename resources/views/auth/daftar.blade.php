@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('judul', 'Daftar')
 @section('isi')
-<form method="post" class="panel sempit">
+<form method="post" action="{{ route($peran === 'klien' ? 'klien.daftar' : 'daftar', [], false) }}" class="panel sempit">
     @csrf
     <h1>{{ $peran === 'klien' ? 'Daftarkan toko' : 'Buat akun' }}</h1>
     @if ($peran === 'klien')
@@ -14,6 +14,6 @@
     <label>Nomor HP / WhatsApp <input name="no_hp" value="{{ old('no_hp') }}" required></label>
     <label>Password (minimal 8 karakter) <input type="password" name="password" required></label>
     <label>Ulangi password <input type="password" name="password_confirmation" required></label>
-    <button class="tombol">Daftar</button>
+    <button type="submit" class="tombol">Daftar</button>
 </form>
 @endsection

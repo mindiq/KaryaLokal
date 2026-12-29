@@ -30,16 +30,18 @@ class AuthController extends Controller
 
         // password_get_info menolak hash placeholder dari SQL tanpa error 500
         if (! $akun) {
-            Log::warning('Admin login gagal: akun tidak ditemukan', [
-                'username' => $data[$kunci],
+            Log::warning('Login gagal: akun tidak ditemukan', [
+                'peran' => $peran,
+                'identifier' => $data[$kunci],
                 'database' => DB::getDatabaseName(),
             ]);
             throw ValidationException::withMessages([$kunci => 'Data login tidak cocok.']);
         }
 
         if (! password_get_info($akun->password)['algo'] || ! Hash::check($data['password'], $akun->password)) {
-            Log::warning('Admin login gagal: password tidak cocok atau hash tidak valid', [
-                'username' => $data[$kunci],
+            Log::warning('Login gagal: password tidak cocok atau hash tidak valid', [
+                'peran' => $peran,
+                'identifier' => $data[$kunci],
                 'database' => DB::getDatabaseName(),
                 'hash_valid' => (bool) password_get_info($akun->password)['algo'],
             ]);
@@ -47,9 +49,9 @@ class AuthController extends Controller
         }
 
         $guard->login($akun);
-        $request->session()->regenerate();
+        $request->session()->regenerate(true);
 
-        return redirect()->intended(route($peran === 'pembeli' ? 'beranda' : "$peran.dashboard"));
+        return $this->redirectSetelahAuth($request, $peran);
     }
 
     public function formDaftar(Request $request)
@@ -73,11 +75,11 @@ class AuthController extends Controller
         $akun = $peran === 'klien' ? Klien::create($data) : Pembeli::create($data);
 
         Auth::guard($peran)->login($akun);
-        $request->session()->regenerate();
+        $request->session()->regenerate(true);
 
         return $peran === 'klien'
             ? redirect()->route('klien.dashboard')->with('sukses', 'Pendaftaran terkirim. Tunggu verifikasi admin.')
-            : redirect()->intended(route('beranda'))->with('sukses', 'Akun berhasil dibuat.');
+            : $this->redirectSetelahAuth($request, $peran)->with('sukses', 'Akun berhasil dibuat.');
     }
 
     public function logout(Request $request)
@@ -87,5 +89,37 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('beranda');
+    }
+
+    private function redirectSetelahAuth(Request $request, string $peran)
+    {
+        $tujuanDefault = route($peran === 'pembeli' ? 'beranda' : "$peran.dashboard");
+        $intended = $request->session()->pull('url.intended');
+
+        if (! is_string($intended) || $intended === '') {
+            return redirect()->to($tujuanDefault);
+        }
+
+        $parsed = parse_url($intended);
+        if ($parsed === false) {
+            return redirect()->to($tujuanDefault);
+        }
+
+        // Hanya izinkan redirect ke host yang sama (atau path relatif)
+        if (isset($parsed['host']) && strcasecmp($parsed['host'], $request->getHost()) !== 0) {
+            return redirect()->to($tujuanDefault);
+        }
+
+        $path = '/' . ltrim($parsed['path'] ?? '/', '/');
+        $cocokArea = match ($peran) {
+            'admin' => $path === '/admin' || str_starts_with($path, '/admin/'),
+            'klien' => $path === '/klien' || str_starts_with($path, '/klien/'),
+            default => $path !== '/admin'
+                && ! str_starts_with($path, '/admin/')
+                && $path !== '/klien'
+                && ! str_starts_with($path, '/klien/'),
+        };
+
+        return redirect()->to($cocokArea ? $intended : $tujuanDefault);
     }
 }

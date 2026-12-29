@@ -172,4 +172,3 @@ class ProdukController extends Controller
             ->with('sukses', 'Produk berhasil dihapus.');
     }
 }
-?>
