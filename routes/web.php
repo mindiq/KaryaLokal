@@ -102,3 +102,4 @@ Route::middleware('auth:admin')->prefix('admin')->name('admin.')->group(function
     Route::resource('kategori', Admin\KategoriController::class)->only('index', 'store', 'update', 'destroy');
 });
 ?>
+
