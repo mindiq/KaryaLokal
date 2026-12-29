@@ -18,6 +18,11 @@
                         @csrf<input name="alasan_nonaktif" placeholder="Alasan" aria-label="Alasan nonaktif" required><button class="tombol garis">Nonaktifkan</button>
                     </form>
                 @endif
+                <form method="post" action="{{ route('admin.klien.hapus', $k) }}" onsubmit="return confirm({{ Js::from('Hapus permanen toko ' . $k->nama_toko . ' beserta seluruh produk dan riwayat transaksinya?') }})">
+                    @csrf
+                    @method('delete')
+                    <button type="submit" class="tombol bahaya">Hapus</button>
+                </form>
             </td>
         </tr>
     @endforeach

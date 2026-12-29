@@ -92,6 +92,7 @@ Route::middleware('auth:admin')->prefix('admin')->name('admin.')->group(function
     Route::get('klien', [Admin\KlienController::class, 'index'])->name('klien');
     Route::post('klien/{klien}/aktifkan', [Admin\KlienController::class, 'aktifkan'])->name('klien.aktifkan');
     Route::post('klien/{klien}/nonaktifkan', [Admin\KlienController::class, 'nonaktifkan'])->name('klien.nonaktifkan');
+    Route::delete('klien/{klien}', [Admin\KlienController::class, 'hapus'])->name('klien.hapus');
 
     Route::get('pembayaran', [Admin\PembayaranController::class, 'index'])->name('pembayaran');
     Route::get('pembayaran/{pembayaran}', [Admin\PembayaranController::class, 'detail'])->name('pembayaran.detail');
