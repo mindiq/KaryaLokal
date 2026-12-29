@@ -9,7 +9,9 @@
         <p>Temukan buket, hampers, dan kerajinan pilihan UMKM lokal. Untuk merayakan mereka yang istimewa.</p>
         <a class="tombol" href="{{ route('katalog') }}">Temukan hadiah</a>
     </div>
-    <span class="foto kosong" role="img" aria-label="Hadiah dari UMKM lokal">Hadiah dari UMKM lokal</span>
+    <div class="hero-banner-frame">
+        <img class="hero-banner" src="{{ asset('images/banner.jpeg') }}" alt="Hadiah dari UMKM lokal">
+    </div>
 </section>
 <nav class="chip" aria-label="Kategori">
     @foreach ($kategori as $k)<a href="{{ route('katalog', ['kategori' => $k->id_kategori]) }}">{{ $k->nama_kategori }}</a>@endforeach

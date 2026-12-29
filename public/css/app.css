@@ -12,6 +12,7 @@ form{margin:0 0 8px}
 footer{color:var(--redup);border-top:1px solid var(--garis);margin-top:48px}
 .tombol{display:inline-block;background:var(--daun);color:#fff;border:1px solid var(--daun);border-radius:999px;padding:9px 20px;font:inherit;cursor:pointer;text-decoration:none}
 .tombol.garis{background:transparent;color:var(--daun)}
+.tombol.aksi-pengiriman{display:block;width:fit-content;margin-top:18px}
 .tombol.bahaya{background:var(--rona);border-color:var(--rona)}
 .tautan{background:none;border:0;padding:0;font:inherit;color:var(--rona);cursor:pointer;text-decoration:underline}
 .tautan:disabled{color:var(--redup);cursor:not-allowed}
@@ -43,6 +44,8 @@ fieldset{border:1px solid var(--garis);border-radius:8px;margin-bottom:12px}
 .galeri{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}.galeri .foto{font-size:.75rem}.galeri.besar{grid-template-columns:repeat(2,1fr)}
 .hero{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:center;background:#eef1e9;border-radius:20px;padding:32px}
 .hero h1{font-size:2.4rem;margin:0}
+.hero-banner-frame{position:relative;width:100%;aspect-ratio:4/3;min-height:240px;overflow:hidden;border-radius:10px}
+.hero-banner{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
 .chip{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}.chip a{border:1px solid var(--garis);background:#fff;border-radius:999px;padding:6px 16px;text-decoration:none}.chip a.pilih{background:var(--daun);color:#fff}
 .harga{font-weight:700;color:var(--rona)}.harga.besar{font-size:1.5rem}
 .redup{color:var(--redup)}.bintang{color:#c8901f}
@@ -67,6 +70,7 @@ fieldset{border:1px solid var(--garis);border-radius:8px;margin-bottom:12px}
 .dashboard-aktivitas table{table-layout:fixed}
 .dashboard-aktivitas td:first-child{width:150px}
 @media (max-width:700px){
+    .hero{grid-template-columns:minmax(0,1fr);gap:18px;padding:20px}
     .dashboard-bawah{grid-template-columns:minmax(0,1fr)}
     .dashboard-canvas,.dashboard-canvas canvas{height:280px!important}
     .dashboard-aktivitas td:first-child{width:110px}
