@@ -71,6 +71,7 @@ class ExampleTest extends TestCase
         $response->assertOk();
         $response->assertSee('Hadiah kecil. Cerita yang berarti.');
         $response->assertSee('Temukan hadiah');
+        $response->assertSee('images/hero-banner.svg');
     }
 
     public function test_homepage_stays_available_when_catalogue_query_fails(): void
