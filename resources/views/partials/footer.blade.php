@@ -49,42 +49,11 @@
                     <li><a href="{{ route('klien.daftar') }}">Daftarkan Toko UMKM</a></li>
                 </ul>
             </div>
-
-            {{-- Kolom 4: Kontak cepat & informasi layanan --}}
-            <div class="footer-kolom">
-                <h2 class="footer-judul">Kontak &amp; Layanan</h2>
-                <div class="footer-kartu-kontak">
-                    <ul class="footer-kontak">
-                        <li>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
-                            </svg>
-                            <a href="mailto:halo@karyalokal.id">halo@karyalokal.id</a>
-                        </li>
-                        <li>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <polyline points="12 6 12 12 16 14"></polyline>
-                            </svg>
-                            <span>Setiap hari, 09.00 – 21.00 WIB</span>
-                        </li>
-                        <li>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                                <circle cx="12" cy="10" r="3"></circle>
-                            </svg>
-                            <span>Indonesia — Dukung UMKM Lokal</span>
-                        </li>
-                    </ul>
-                    <p class="footer-catatan">Pengiriman diatur langsung bersama penjual via WhatsApp setelah pembayaran terverifikasi.</p>
-                </div>
-            </div>
         </div>
 
         {{-- Bottom Bar --}}
         <div class="footer-bawah">
-            <p>&copy; {{ date('Y') }} KaryaLokal. Semua hak dilindungi.</p>
+            <p>&copy; 2027 KaryaLokal. Semua hak dilindungi.</p>
             <nav class="footer-legal" aria-label="Tautan legal">
                 <a href="{{ route('beranda') }}#kebijakan-privasi">Kebijakan Privasi</a>
                 <a href="{{ route('beranda') }}#syarat-ketentuan">Syarat &amp; Ketentuan</a>
