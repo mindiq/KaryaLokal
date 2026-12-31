@@ -9,7 +9,10 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Laravel\Socialite\Facades\Socialite;
+use Throwable;
 
 class AuthController extends Controller
 {
@@ -89,6 +92,92 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('beranda');
+    }
+
+    public function redirectGoogle()
+    {
+        if (! $this->googleSiap()) {
+            return redirect()->route('login')
+                ->with('gagal', 'Login Google belum dikonfigurasi.');
+        }
+
+        return Socialite::driver('google')
+            ->redirectUrl($this->googleRedirectUrl())
+            ->redirect();
+    }
+
+    public function callbackGoogle(Request $request)
+    {
+        if (! $this->googleSiap()) {
+            return redirect()->route('login')
+                ->with('gagal', 'Login Google belum dikonfigurasi.');
+        }
+
+        if ($request->filled('error')) {
+            return redirect()->route('login')
+                ->with('gagal', 'Login dengan Google dibatalkan.');
+        }
+
+        try {
+            $googleUser = Socialite::driver('google')
+                ->redirectUrl($this->googleRedirectUrl())
+                ->user();
+        } catch (Throwable $e) {
+            Log::warning('Login Google gagal pada callback OAuth', [
+                'exception' => $e->getMessage(),
+            ]);
+
+            return redirect()->route('login')
+                ->with('gagal', 'Login dengan Google gagal. Silakan coba lagi.');
+        }
+
+        $email = strtolower(trim((string) $googleUser->getEmail()));
+        $raw = method_exists($googleUser, 'getRaw') ? $googleUser->getRaw() : ($googleUser->user ?? []);
+        $emailVerified = is_array($raw)
+            ? filter_var($raw['email_verified'] ?? $raw['verified_email'] ?? false, FILTER_VALIDATE_BOOLEAN)
+            : false;
+
+        if ($email === '' || ! $emailVerified) {
+            return redirect()->route('login')
+                ->with('gagal', 'Email Google Anda belum terverifikasi.');
+        }
+
+        $akun = Pembeli::where('email', $email)->first();
+        $akunBaru = false;
+
+        if (! $akun) {
+            $nama = trim((string) ($googleUser->getName() ?: $googleUser->getNickname() ?: Str::before($email, '@')));
+            $akun = Pembeli::create([
+                'nama_pembeli' => Str::limit($nama !== '' ? $nama : 'Pembeli KaryaLokal', 120, ''),
+                'email' => $email,
+                'password' => Hash::make(Str::random(32)),
+                'no_hp' => '',
+            ]);
+            $akunBaru = true;
+        }
+
+        Auth::guard('pembeli')->login($akun);
+        $request->session()->regenerate(true);
+
+        if ($akunBaru && trim((string) $akun->no_hp) === '') {
+            return redirect()->route('profil')
+                ->with('sukses', 'Akun Google berhasil terhubung. Lengkapi nomor HP/WhatsApp Anda untuk checkout.');
+        }
+
+        return $this->redirectSetelahAuth($request, 'pembeli');
+    }
+
+    private function googleSiap(): bool
+    {
+        return filled(config('services.google.client_id'))
+            && filled(config('services.google.client_secret'));
+    }
+
+    private function googleRedirectUrl(): string
+    {
+        $configured = trim((string) config('services.google.redirect'));
+
+        return $configured !== '' ? $configured : route('login.google.callback');
     }
 
     private function redirectSetelahAuth(Request $request, string $peran)

@@ -35,6 +35,11 @@ Route::controller(AuthController::class)->group(function () {
                 ->name("{$nama}logout");
         });
     }
+
+    Route::middleware('guest:pembeli')->group(function () {
+        Route::get('login/google', 'redirectGoogle')->name('login.google');
+        Route::get('login/google/callback', 'callbackGoogle')->name('login.google.callback');
+    });
 });
 
 // ---------- Pembeli ----------

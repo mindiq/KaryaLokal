@@ -14,6 +14,10 @@ footer{color:var(--redup);border-top:1px solid var(--garis);margin-top:48px}
 .tombol.garis{background:transparent;color:var(--daun)}
 .tombol.aksi-pengiriman{display:block;width:fit-content;margin-top:18px}
 .tombol.bahaya{background:var(--rona);border-color:var(--rona)}
+.tombol-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;border-color:var(--garis);color:var(--tinta);margin-bottom:12px}
+.tombol-google:hover{border-color:var(--daun)}
+.auth-pemisah{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--redup);font-size:.9rem}
+.auth-pemisah::before,.auth-pemisah::after{content:"";flex:1;height:1px;background:var(--garis)}
 .tautan{background:none;border:0;padding:0;font:inherit;color:var(--rona);cursor:pointer;text-decoration:underline}
 .tautan:disabled{color:var(--redup);cursor:not-allowed}
 input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--garis);border-radius:8px;background:#fff;color:inherit;max-width:100%}
