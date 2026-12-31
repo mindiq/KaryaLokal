@@ -75,7 +75,7 @@
     @endif
     @yield('isi')
 </main>
-<footer class="wadah">KaryaLokal — hadiah dan kerajinan dari UMKM lokal.</footer>
+@include('partials.footer')
 @auth('pembeli')
 @push('skrip')
 <script>
