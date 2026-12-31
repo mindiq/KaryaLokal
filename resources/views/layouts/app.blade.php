@@ -61,7 +61,6 @@
                     <a href="{{ route('keranjang') }}">Keranjang</a>
                     <a href="{{ route('login') }}">Masuk</a>
                     <a href="{{ route('daftar') }}">Daftar</a>
-                    <a href="{{ route('klien.login') }}">Jual di sini</a>
                 @endauth
             @endif
         </nav>
